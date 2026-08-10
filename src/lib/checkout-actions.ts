@@ -1,0 +1,139 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/require-user";
+import { submitOrder } from "@/lib/pesapal/client";
+
+type CartFormat = "ebook" | "hardcopy";
+type CartItemInput = { ebookId: string; format?: CartFormat };
+type OrderItem = { ebookId: string; format: CartFormat; title: string; price: number };
+
+export async function checkout(_prevState: unknown, formData: FormData) {
+  const { supabase, user } = await requireUser();
+
+  let cartItems: CartItemInput[];
+  try {
+    cartItems = JSON.parse(String(formData.get("items") ?? "[]"));
+  } catch {
+    return { error: "Your cart data is invalid. Please go back to the cart and try again." };
+  }
+  if (!Array.isArray(cartItems) || cartItems.length === 0) {
+    return { error: "Your cart is empty." };
+  }
+
+  const customerName = String(formData.get("customerName") ?? "").trim();
+  const customerEmail = String(formData.get("customerEmail") ?? "").trim();
+  if (!customerName || !customerEmail) {
+    return { error: "Name and email are required." };
+  }
+
+  // Never trust client-sent prices — re-fetch each ebook's real price server-side.
+  const ebookIds = [...new Set(cartItems.map((i) => i.ebookId))];
+  const { data: ebooks } = await supabase
+    .from("ebooks")
+    .select("id, title, price, hardcopy_available, hardcopy_price")
+    .in("id", ebookIds)
+    .eq("active", true);
+
+  if (!ebooks || ebooks.length === 0) {
+    return { error: "None of the items in your cart are available anymore." };
+  }
+  const ebooksById = new Map(ebooks.map((e) => [e.id, e]));
+
+  // Never let a customer pay twice for an ebook they already own. Hardcopy
+  // purchases are a separate physical good, so ownership never blocks them.
+  const { data: owned } = await supabase
+    .from("entitlements")
+    .select("ebook_id")
+    .eq("user_id", user.id)
+    .in("ebook_id", ebookIds);
+  const ownedIds = new Set((owned ?? []).map((e) => e.ebook_id));
+
+  const items: OrderItem[] = [];
+  for (const cartItem of cartItems) {
+    const ebook = ebooksById.get(cartItem.ebookId);
+    if (!ebook) continue;
+    const format: CartFormat = cartItem.format === "hardcopy" ? "hardcopy" : "ebook";
+
+    if (format === "ebook") {
+      if (ownedIds.has(ebook.id)) continue;
+      items.push({ ebookId: ebook.id, format, title: ebook.title, price: ebook.price });
+    } else {
+      if (!ebook.hardcopy_available || ebook.hardcopy_price == null) continue;
+      items.push({ ebookId: ebook.id, format, title: ebook.title, price: ebook.hardcopy_price });
+    }
+  }
+
+  if (items.length === 0) {
+    return { error: "You already own every item in your cart — check your account library." };
+  }
+
+  const hasHardcopy = items.some((i) => i.format === "hardcopy");
+  const customerPhone = String(formData.get("customerPhone") ?? "").trim();
+  const shippingAddress = String(formData.get("shippingAddress") ?? "").trim();
+  const shippingCity = String(formData.get("shippingCity") ?? "").trim();
+
+  if (hasHardcopy && (!customerPhone || !shippingAddress || !shippingCity)) {
+    return { error: "A phone number and delivery address are required for hardcopy orders." };
+  }
+
+  const total = items.reduce((sum, i) => sum + i.price, 0);
+
+  const { data: order, error: insertError } = await supabase
+    .from("orders")
+    .insert({
+      user_id: user.id,
+      customer_name: customerName,
+      customer_email: customerEmail,
+      customer_phone: hasHardcopy ? customerPhone : null,
+      shipping_address: hasHardcopy ? shippingAddress : null,
+      shipping_city: hasHardcopy ? shippingCity : null,
+      shipping_status: hasHardcopy ? "pending" : "not_applicable",
+      items,
+      total,
+      payment_status: "pending",
+      status: "placed",
+    })
+    .select("id")
+    .single();
+
+  if (insertError || !order) {
+    return { error: "Could not create your order. Please try again." };
+  }
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!;
+  const ipnId = process.env.PESAPAL_IPN_ID;
+
+  let redirectUrl: string;
+  try {
+    if (!ipnId || ipnId === "REPLACE_ME_AFTER_DEPLOY") {
+      throw new Error("Payments are not configured yet (missing PESAPAL_IPN_ID).");
+    }
+    const result = await submitOrder({
+      merchantReference: order.id,
+      amount: total,
+      callbackUrl: `${siteUrl}/api/pesapal/callback`,
+      notificationId: ipnId,
+      description: `GeoTerra Press order ${order.id.slice(0, 8)}`,
+      billingAddress: {
+        email_address: customerEmail,
+        first_name: customerName.split(" ")[0],
+        last_name: customerName.split(" ").slice(1).join(" ") || customerName,
+        country_code: "UG",
+      },
+    });
+
+    await supabase.rpc("set_order_tracking_id", {
+      p_order_id: order.id,
+      p_tracking_id: result.order_tracking_id,
+    });
+
+    redirectUrl = result.redirect_url;
+  } catch {
+    // Order already exists at this point — don't lose it, send the customer to
+    // the order page with an error flag instead of throwing past a real order.
+    redirect(`/order/${order.id}?payment_error=1`);
+  }
+
+  redirect(redirectUrl);
+}

@@ -1,0 +1,124 @@
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { formatPrice } from "@/lib/format";
+import { AddToCartButton } from "@/components/add-to-cart-button";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: ebook } = await supabase
+    .from("ebooks")
+    .select("title, short_description")
+    .eq("id", id)
+    .single();
+  if (!ebook) return {};
+  return {
+    title: ebook.title,
+    description: ebook.short_description ?? undefined,
+  };
+}
+
+export default async function BookDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const [{ data: ebook }, { data: { user } }] = await Promise.all([
+    supabase
+      .from("ebooks")
+      .select(
+        "id, title, author, short_description, long_description, price, cover_url, preview_file_path, active, hardcopy_available, hardcopy_price, categories(name)",
+      )
+      .eq("id", id)
+      .eq("active", true)
+      .single(),
+    supabase.auth.getUser(),
+  ]);
+
+  if (!ebook) notFound();
+
+  let alreadyOwned = false;
+  if (user) {
+    const { data: entitlement } = await supabase
+      .from("entitlements")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("ebook_id", ebook.id)
+      .maybeSingle();
+    alreadyOwned = !!entitlement;
+  }
+
+  const previewUrl = ebook.preview_file_path
+    ? supabase.storage.from("previews").getPublicUrl(ebook.preview_file_path).data.publicUrl
+    : null;
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12">
+      <div className="grid gap-10 sm:grid-cols-[280px_1fr]">
+        <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-slate-100">
+          {ebook.cover_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={ebook.cover_url} alt={ebook.title} className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-[#94a3b8]">
+              No cover
+            </div>
+          )}
+        </div>
+
+        <div>
+          {ebook.categories?.name && <p className="eyebrow mb-3 w-fit">{ebook.categories.name}</p>}
+          <h1 className="text-3xl font-extrabold">{ebook.title}</h1>
+          {ebook.author && <p className="mt-1 text-[#64748b]">by {ebook.author}</p>}
+
+          <p className="mt-6 text-2xl font-extrabold">{formatPrice(ebook.price)}</p>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <AddToCartButton
+              ebookId={ebook.id}
+              title={ebook.title}
+              price={ebook.price}
+              coverUrl={ebook.cover_url}
+              alreadyOwned={alreadyOwned}
+            />
+            {previewUrl && (
+              <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary h-12 px-6">
+                Read preview
+              </a>
+            )}
+          </div>
+
+          {ebook.hardcopy_available && ebook.hardcopy_price != null && (
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-4">
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-[#0f172a]">
+                  Also available as a printed hardcopy
+                </p>
+                <p className="text-sm text-[#64748b]">{formatPrice(ebook.hardcopy_price)}</p>
+              </div>
+              <AddToCartButton
+                ebookId={ebook.id}
+                title={ebook.title}
+                price={ebook.hardcopy_price}
+                coverUrl={ebook.cover_url}
+                format="hardcopy"
+              />
+            </div>
+          )}
+
+          {ebook.short_description && (
+            <p className="mt-6 text-[#334155]">{ebook.short_description}</p>
+          )}
+          {ebook.long_description && (
+            <p className="mt-4 whitespace-pre-line text-sm text-[#64748b]">
+              {ebook.long_description}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
