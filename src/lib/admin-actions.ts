@@ -155,9 +155,11 @@ export async function updateEbook(_prevState: unknown, formData: FormData) {
 
 export async function toggleEbookActive(id: string, active: boolean) {
   const { supabase } = await requireAdmin();
-  await supabase.from("ebooks").update({ active }).eq("id", id);
+  const { error } = await supabase.from("ebooks").update({ active }).eq("id", id);
+  if (error) return { error: error.message };
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
+  return { error: null };
 }
 
 export async function deleteEbook(id: string) {

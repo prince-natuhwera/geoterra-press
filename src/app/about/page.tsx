@@ -15,8 +15,9 @@ export default function AboutPage() {
         </p>
         <p>
           Every book comes with a free sample preview so you can read a portion before buying.
-          Once you pay, the full PDF unlocks instantly on your account page — no waiting, no
-          shipping.
+          Once you pay, the full PDF unlocks instantly on your account page — no waiting. Select
+          titles are also available as a printed hardcopy edition, which we ship separately after
+          your order is confirmed.
         </p>
         <p>
           Payments are processed securely through PesaPal, supporting mobile money and card

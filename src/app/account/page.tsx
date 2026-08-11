@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/require-user";
 import { formatPrice } from "@/lib/format";
-import { getSignedDownloadUrl } from "@/lib/downloads";
+import { signDownloadUrl } from "@/lib/downloads";
 
 function statusBadgeClass(status: string) {
   switch (status) {
@@ -21,7 +21,7 @@ export default async function AccountPage() {
     supabase.from("profiles").select("full_name, phone").eq("id", user.id).single(),
     supabase
       .from("entitlements")
-      .select("ebook_id, ebooks(title)")
+      .select("ebook_id, ebooks(title, full_file_path)")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
     supabase
@@ -35,7 +35,7 @@ export default async function AccountPage() {
     (entitlements ?? []).map(async (e) => ({
       ebookId: e.ebook_id,
       title: e.ebooks?.title ?? "Untitled",
-      url: await getSignedDownloadUrl(supabase, user.id, e.ebook_id),
+      url: e.ebooks?.full_file_path ? await signDownloadUrl(e.ebooks.full_file_path) : null,
     })),
   );
 

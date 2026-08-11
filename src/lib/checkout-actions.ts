@@ -117,6 +117,9 @@ export async function checkout(_prevState: unknown, formData: FormData) {
       description: `GeoTerra Press order ${order.id.slice(0, 8)}`,
       billingAddress: {
         email_address: customerEmail,
+        // Mobile money payment prompts on PesaPal's side use this number —
+        // only collected (and required) when the cart has a hardcopy line.
+        phone_number: hasHardcopy ? customerPhone : undefined,
         first_name: customerName.split(" ")[0],
         last_name: customerName.split(" ").slice(1).join(" ") || customerName,
         country_code: "UG",

@@ -150,9 +150,10 @@ export default async function Home() {
             </p>
           </div>
           <div className="skylight-card p-5">
-            <p className="text-sm font-bold text-[#0f172a]">Instant, always digital</p>
+            <p className="text-sm font-bold text-[#0f172a]">Instant digital delivery</p>
             <p className="mt-1.5 text-sm text-[#64748b]">
-              No shipping, no waiting — your PDF is ready the second payment clears.
+              No waiting — your PDF is ready the second payment clears. Select titles are also
+              available as a printed hardcopy edition, shipped after checkout.
             </p>
           </div>
         </div>
@@ -174,7 +175,8 @@ export default async function Home() {
           <div className="skylight-card p-5">
             <p className="text-sm font-bold text-[#0f172a]">What format are the books in?</p>
             <p className="mt-1.5 text-sm text-[#64748b]">
-              Every book is a PDF, readable on your phone, tablet, or computer.
+              Every book is a PDF, readable on your phone, tablet, or computer. Select titles are
+              also available as a printed hardcopy, shipped separately from the digital copy.
             </p>
           </div>
           <div className="skylight-card p-5">

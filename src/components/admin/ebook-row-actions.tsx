@@ -17,7 +17,17 @@ export function EbookRowActions({ id, active }: { id: string; active: boolean })
         <button
           type="button"
           disabled={isPending}
-          onClick={() => startTransition(() => toggleEbookActive(id, !active))}
+          onClick={() =>
+            startTransition(async () => {
+              const result = await toggleEbookActive(id, !active);
+              if (result?.error) {
+                setError(result.error);
+                return;
+              }
+              setError(null);
+              router.refresh();
+            })
+          }
           className="btn-secondary h-9 px-3 text-xs"
         >
           {isPending ? "Saving…" : active ? "Deactivate" : "Activate"}

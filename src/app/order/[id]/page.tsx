@@ -5,7 +5,7 @@ import { formatPrice } from "@/lib/format";
 import { getSignedDownloadUrl } from "@/lib/downloads";
 import { ClearCartOnce } from "@/components/clear-cart-once";
 
-type OrderItem = { ebookId: string; title: string; price: number };
+type OrderItem = { ebookId: string; format?: "ebook" | "hardcopy"; title: string; price: number };
 
 function statusCopy(paymentStatus: string) {
   switch (paymentStatus) {
@@ -42,14 +42,22 @@ export default async function OrderPage({
       ? await Promise.all(
           items.map(async (item) => ({
             item,
-            url: await getSignedDownloadUrl(supabase, user.id, item.ebookId),
+            // Hardcopy lines are a physical good — never look up a download link for them.
+            url:
+              (item.format ?? "ebook") === "ebook"
+                ? await getSignedDownloadUrl(supabase, user.id, item.ebookId)
+                : null,
           })),
         )
       : [];
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
-      {justPaid === "1" && <ClearCartOnce when />}
+      {justPaid === "1" && (
+        <ClearCartOnce
+          items={items.map((item) => ({ ebookId: item.ebookId, format: item.format ?? "ebook" }))}
+        />
+      )}
 
       <h1 className="mb-6 text-2xl font-extrabold">Order {order.id.slice(0, 8)}</h1>
 
@@ -74,9 +82,18 @@ export default async function OrderPage({
       <div className="skylight-card divide-y divide-black/5 p-0">
         {downloadLinks.length > 0
           ? downloadLinks.map(({ item, url }) => (
-              <div key={item.ebookId} className="flex items-center justify-between p-4">
-                <span>{item.title}</span>
-                {url ? (
+              <div key={`${item.ebookId}-${item.format ?? "ebook"}`} className="flex items-center justify-between p-4">
+                <span>
+                  {item.title}
+                  {item.format === "hardcopy" && (
+                    <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-[#64748b]">
+                      Hardcopy
+                    </span>
+                  )}
+                </span>
+                {item.format === "hardcopy" ? (
+                  <span className="text-sm text-[#64748b]">Ships to your address</span>
+                ) : url ? (
                   <a href={url} className="btn-primary h-9 px-4 text-sm">
                     Download PDF
                   </a>
@@ -86,7 +103,7 @@ export default async function OrderPage({
               </div>
             ))
           : items.map((item) => (
-              <div key={item.ebookId} className="flex items-center justify-between p-4">
+              <div key={`${item.ebookId}-${item.format ?? "ebook"}`} className="flex items-center justify-between p-4">
                 <span>{item.title}</span>
                 <span className="text-sm text-[#64748b]">{formatPrice(item.price)}</span>
               </div>
