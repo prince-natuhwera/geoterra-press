@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/require-admin";
 import { formatPrice } from "@/lib/format";
 import { OrderShippingActions } from "@/components/admin/order-shipping-actions";
+import { ExpireOrderButton } from "@/components/admin/expire-order-button";
 
 type OrderItem = { ebookId: string; format?: "ebook" | "hardcopy"; title: string; price: number };
 
@@ -30,7 +31,13 @@ export default async function AdminOrderDetailPage({
           label="Placed"
           value={new Date(order.created_at).toLocaleString("en-UG")}
         />
-        <Row label="Payment status" value={order.payment_status} capitalize />
+        <div className="flex items-center justify-between border-b border-black/5 py-1.5">
+          <span className="text-[#64748b]">Payment status</span>
+          <div className="flex items-center gap-3">
+            <span className="capitalize">{order.payment_status}</span>
+            {order.payment_status === "pending" && <ExpireOrderButton orderId={order.id} />}
+          </div>
+        </div>
         <Row label="Order status" value={order.status} capitalize />
         <Row label="PesaPal tracking id" value={order.pesapal_tracking_id || "—"} />
         <Row label="PesaPal transaction id" value={order.pesapal_transaction_id || "—"} />

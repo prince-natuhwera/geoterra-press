@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/format";
 import { AddToCartButton } from "@/components/add-to-cart-button";
@@ -55,13 +56,42 @@ export default async function BookDetailPage({
     ? supabase.storage.from("previews").getPublicUrl(ebook.preview_file_path).data.publicUrl
     : null;
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Book",
+    name: ebook.title,
+    ...(ebook.author && { author: { "@type": "Person", name: ebook.author } }),
+    ...(ebook.short_description && { description: ebook.short_description }),
+    ...(ebook.cover_url && { image: ebook.cover_url }),
+    url: `${siteUrl}/book/${ebook.id}`,
+    bookFormat: "https://schema.org/EBook",
+    offers: {
+      "@type": "Offer",
+      price: ebook.price,
+      priceCurrency: "UGX",
+      availability: "https://schema.org/InStock",
+      url: `${siteUrl}/book/${ebook.id}`,
+    },
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="grid gap-10 sm:grid-cols-[280px_1fr]">
-        <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-slate-100">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-slate-100">
           {ebook.cover_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={ebook.cover_url} alt={ebook.title} className="h-full w-full object-cover" />
+            <Image
+              src={ebook.cover_url}
+              alt={ebook.title}
+              fill
+              sizes="280px"
+              className="object-cover"
+              priority
+            />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-[#94a3b8]">
               No cover

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/require-admin";
 import { formatPrice } from "@/lib/format";
 
-const PAYMENT_FILTERS = ["all", "pending", "completed", "failed", "cancelled"] as const;
+const PAYMENT_FILTERS = ["all", "pending", "completed", "failed", "cancelled", "expired"] as const;
 
 function statusBadgeClass(status: string) {
   switch (status) {
@@ -20,35 +20,51 @@ function statusBadgeClass(status: string) {
   }
 }
 
+const PAGE_SIZE = 25;
+
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ payment?: string }>;
+  searchParams: Promise<{ payment?: string; page?: string }>;
 }) {
   const { supabase } = await requireAdmin();
-  const { payment } = await searchParams;
+  const { payment, page: pageParam } = await searchParams;
   const activeFilter = PAYMENT_FILTERS.includes(payment as (typeof PAYMENT_FILTERS)[number])
     ? (payment as (typeof PAYMENT_FILTERS)[number])
     : "all";
+
+  const page = Math.max(1, Number(pageParam) || 1);
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
 
   let query = supabase
     .from("orders")
     .select(
       "id, customer_name, customer_email, total, payment_status, status, shipping_status, created_at",
+      { count: "exact" },
     )
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (activeFilter !== "all") {
     query = query.eq("payment_status", activeFilter);
   }
 
-  const { data: orders } = await query;
+  const { data: orders, count } = await query;
+  const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
+  const pageHref = (p: number) => {
+    const params = new URLSearchParams();
+    if (activeFilter !== "all") params.set("payment", activeFilter);
+    if (p > 1) params.set("page", String(p));
+    const qs = params.toString();
+    return qs ? `/admin/orders?${qs}` : "/admin/orders";
+  };
 
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">Orders</h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {PAYMENT_FILTERS.map((f) => (
             <Link
               key={f}
@@ -62,6 +78,16 @@ export default async function AdminOrdersPage({
               {f}
             </Link>
           ))}
+          <a
+            href={
+              activeFilter === "all"
+                ? "/admin/orders/export"
+                : `/admin/orders/export?payment=${activeFilter}`
+            }
+            className="btn-secondary h-9 px-3 text-xs"
+          >
+            Export CSV
+          </a>
         </div>
       </div>
 
@@ -127,6 +153,26 @@ export default async function AdminOrdersPage({
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 && (
+        <div className="mt-4 flex items-center justify-between text-sm">
+          <span className="text-[#64748b]">
+            Page {page} of {totalPages} ({count} order{count === 1 ? "" : "s"})
+          </span>
+          <div className="flex gap-2">
+            {page > 1 && (
+              <Link href={pageHref(page - 1)} className="btn-secondary h-9 px-3 text-xs">
+                Previous
+              </Link>
+            )}
+            {page < totalPages && (
+              <Link href={pageHref(page + 1)} className="btn-secondary h-9 px-3 text-xs">
+                Next
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

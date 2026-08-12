@@ -15,6 +15,11 @@ function statusCopy(paymentStatus: string) {
       return { title: "Waiting for payment confirmation", tone: "text-amber-700 bg-amber-50" };
     case "failed":
       return { title: "Payment failed", tone: "text-red-600 bg-red-50" };
+    case "expired":
+      return {
+        title: "Payment window expired — please place a new order",
+        tone: "text-red-600 bg-red-50",
+      };
     default:
       return { title: "Payment cancelled", tone: "text-red-600 bg-red-50" };
   }

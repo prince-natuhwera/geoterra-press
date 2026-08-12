@@ -21,7 +21,16 @@ export default async function ShopPage({
     .order("created_at", { ascending: false });
 
   if (category) query = query.eq("category_id", category);
-  if (q) query = query.ilike("title", `%${q}%`);
+  if (q) {
+    // Postgrest's .or() filter syntax uses "," and "()" as delimiters — strip
+    // them from the user's search term so it can't break out of the filter.
+    const term = q.replace(/[,()]/g, "").trim();
+    if (term) {
+      query = query.or(
+        `title.ilike.%${term}%,author.ilike.%${term}%,short_description.ilike.%${term}%`,
+      );
+    }
+  }
 
   const { data: ebooks } = await query;
 
@@ -36,7 +45,7 @@ export default async function ShopPage({
         <input
           name="q"
           defaultValue={q ?? ""}
-          placeholder="Search by title…"
+          placeholder="Search by title, author, or description…"
           className="input-field"
         />
         <button type="submit" className="btn-secondary h-12 px-5 text-sm">

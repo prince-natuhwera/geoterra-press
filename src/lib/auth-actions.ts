@@ -54,3 +54,43 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/");
 }
+
+export async function requestPasswordReset(_prevState: unknown, formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) {
+    return { error: "Email is required." };
+  }
+
+  const supabase = await createClient();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!;
+  await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${siteUrl}/auth/callback?next=/reset-password`,
+  });
+
+  // Supabase never reveals whether an account exists for this email (by
+  // design, to prevent enumeration) — always show the same response.
+  return { success: true };
+}
+
+export async function updatePassword(_prevState: unknown, formData: FormData) {
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+  if (password.length < 6) {
+    return { error: "Password must be at least 6 characters." };
+  }
+  if (password !== confirmPassword) {
+    return { error: "Passwords do not match." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return { error: error.message };
+  }
+
+  // Require an explicit sign-in with the new password rather than trusting
+  // the recovery session that's currently active — same pattern signUp uses.
+  await supabase.auth.signOut();
+  redirect("/login?passwordReset=1");
+}

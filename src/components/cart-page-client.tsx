@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/format";
 
@@ -39,10 +40,9 @@ export function CartPageClient({ ownedEbookIds }: { ownedEbookIds: string[] }) {
       <div className="skylight-card divide-y divide-black/5 p-0">
         {items.map((item) => (
           <div key={`${item.ebookId}-${item.format}`} className="flex items-center gap-4 p-4">
-            <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+            <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100">
               {item.coverUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.coverUrl} alt={item.title} className="h-full w-full object-cover" />
+                <Image src={item.coverUrl} alt={item.title} fill sizes="48px" className="object-cover" />
               )}
             </div>
             <div className="flex-1">

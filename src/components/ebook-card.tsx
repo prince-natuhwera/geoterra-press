@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { formatPrice } from "@/lib/format";
 
 export type EbookCardData = {
@@ -14,13 +15,14 @@ export type EbookCardData = {
 export function EbookCard({ ebook }: { ebook: EbookCardData }) {
   return (
     <Link href={`/book/${ebook.id}`} className="skylight-card group flex flex-col p-4">
-      <div className="mb-4 aspect-[3/4] overflow-hidden rounded-xl bg-slate-100">
+      <div className="relative mb-4 aspect-[3/4] overflow-hidden rounded-xl bg-slate-100">
         {ebook.cover_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={ebook.cover_url}
             alt={ebook.title}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            fill
+            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-[#94a3b8]">

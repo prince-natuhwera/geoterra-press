@@ -219,3 +219,17 @@ export async function updateOrderShipping(orderId: string, shippingStatus: strin
   revalidatePath(`/admin/orders/${orderId}`);
   return { error: null };
 }
+
+export async function expireOrder(orderId: string) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase
+    .from("orders")
+    .update({ payment_status: "expired" })
+    .eq("id", orderId)
+    .eq("payment_status", "pending");
+  if (error) return { error: error.message };
+
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${orderId}`);
+  return { error: null };
+}
