@@ -1,8 +1,45 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { EbookCard } from "@/components/ebook-card";
 
-export const metadata = { title: "Shop" };
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; q?: string }>;
+}): Promise<Metadata> {
+  const { category, q } = await searchParams;
+
+  if (q) {
+    return {
+      title: `Search results for "${q}"`,
+      robots: { index: false, follow: true },
+    };
+  }
+
+  if (category) {
+    const supabase = await createClient();
+    const { data: cat } = await supabase
+      .from("categories")
+      .select("name")
+      .eq("id", category)
+      .maybeSingle();
+    if (cat?.name) {
+      return {
+        title: `${cat.name} ebooks`,
+        description: `Browse ${cat.name} ebooks from GeoTerra Press.`,
+        alternates: { canonical: `/shop?category=${category}` },
+      };
+    }
+  }
+
+  return {
+    title: "Shop",
+    description:
+      "Browse the full GeoTerra Press catalog of GIS and geospatial-workflow ebooks. Preview a free sample before you buy.",
+    alternates: { canonical: "/shop" },
+  };
+}
 
 export default async function ShopPage({
   searchParams,

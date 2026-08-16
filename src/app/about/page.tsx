@@ -1,4 +1,9 @@
-export const metadata = { title: "About" };
+export const metadata = {
+  title: "About",
+  description:
+    "GeoTerra Press is a single-author library of GIS and geospatial-workflow ebooks — practical, field-tested guides with a free sample chapter on every title.",
+  alternates: { canonical: "/about" },
+};
 
 export default function AboutPage() {
   return (

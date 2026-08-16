@@ -9,13 +9,27 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const supabase = await createClient();
   const { data: ebook } = await supabase
     .from("ebooks")
-    .select("title, short_description")
+    .select("title, author, short_description")
     .eq("id", id)
     .single();
   if (!ebook) return {};
+  const description = ebook.short_description ?? undefined;
   return {
     title: ebook.title,
-    description: ebook.short_description ?? undefined,
+    description,
+    alternates: { canonical: `/book/${id}` },
+    openGraph: {
+      type: "book",
+      title: ebook.title,
+      description,
+      url: `/book/${id}`,
+      ...(ebook.author && { authors: [ebook.author] }),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ebook.title,
+      description,
+    },
   };
 }
 
@@ -75,11 +89,25 @@ export default async function BookDetailPage({
     },
   };
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+      { "@type": "ListItem", position: 2, name: "Shop", item: `${siteUrl}/shop` },
+      { "@type": "ListItem", position: 3, name: ebook.title, item: `${siteUrl}/book/${ebook.id}` },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <div className="grid gap-10 sm:grid-cols-[280px_1fr]">
         <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-slate-100">

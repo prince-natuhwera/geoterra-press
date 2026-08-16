@@ -11,14 +11,59 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteDescription =
+  "GeoTerra Press offers ebooks on GIS, geospatial workflows, and practical learning guides for professionals and curious minds alike.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "GeoTerra Press",
     template: "%s — GeoTerra Press",
   },
-  description:
-    "GeoTerra Press offers ebooks on GIS, geospatial workflows, and practical learning guides for professionals and curious minds alike.",
+  description: siteDescription,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "GeoTerra Press",
+    title: "GeoTerra Press",
+    description: siteDescription,
+    url: siteUrl,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GeoTerra Press",
+    description: siteDescription,
+  },
+  verification: {
+    // Google Search Console — HTML tag ownership verification. Not a
+    // secret; this value is meant to be publicly visible in page source.
+    google: process.env.GOOGLE_SITE_VERIFICATION ?? "KcHLo8slePw3Eo7nBj6FfYaUI5ne1WvbUrO9UwzoYXE",
+  },
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "GeoTerra Press",
+  url: siteUrl,
+  description: siteDescription,
+  logo: `${siteUrl}/icon.svg`,
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "GeoTerra Press",
+  url: siteUrl,
+  potentialAction: {
+    "@type": "SearchAction",
+    target: `${siteUrl}/shop?q={search_term_string}`,
+    "query-input": "required name=search_term_string",
+  },
 };
 
 export default function RootLayout({
@@ -29,6 +74,14 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${spaceGrotesk.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
         <CartProvider>
           <SkylightBackground />
           <SiteHeader />
