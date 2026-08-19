@@ -2,7 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/require-admin";
 
 function csvCell(value: string) {
-  return `"${value.replace(/"/g, '""')}"`;
+  // Prefix values that a spreadsheet would interpret as a formula (customer
+  // name/email/phone are attacker-controlled input from checkout) so opening
+  // the export in Excel/Sheets can't execute injected formulas or DDE payloads.
+  const safeValue = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safeValue.replace(/"/g, '""')}"`;
 }
 
 export async function GET(request: NextRequest) {

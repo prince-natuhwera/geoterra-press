@@ -32,6 +32,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         {ebook?.cover_url ? (
           <img
             src={ebook.cover_url}
+            alt=""
             width={340}
             height={453}
             style={{ borderRadius: 20, objectFit: "cover", boxShadow: "0 20px 60px rgba(15,23,42,0.2)" }}

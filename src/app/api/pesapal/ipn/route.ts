@@ -55,11 +55,13 @@ export async function POST(request: NextRequest) {
   }
 
   if (order) {
+    const resolvedPaymentStatus =
+      order.payment_status === "completed" ? "completed" : paymentStatus;
     await admin
       .from("orders")
       .update({
-        payment_status: paymentStatus,
-        status: paymentStatus === "completed" ? "completed" : order.payment_status === "completed" ? "completed" : "placed",
+        payment_status: resolvedPaymentStatus,
+        status: resolvedPaymentStatus === "completed" ? "completed" : "placed",
         pesapal_tracking_id: orderTrackingId,
         pesapal_transaction_id:
           typeof status.confirmation_code === "string" ? status.confirmation_code : null,

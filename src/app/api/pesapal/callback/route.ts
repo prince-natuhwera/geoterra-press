@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 
     const { data: order } = await admin
       .from("orders")
-      .select("id, total")
+      .select("id, total, payment_status")
       .eq("id", orderMerchantReference)
       .single();
 
@@ -28,11 +28,16 @@ export async function GET(request: NextRequest) {
     // confirm PesaPal's own record pairs this tracking id with this order
     // before writing a payment status onto it.
     if (order && transactionMatchesOrder(status, order)) {
+      // Never regress a completed order — the IPN webhook is the source of
+      // truth and may have already completed this order before this
+      // best-effort status refresh runs.
+      const resolvedPaymentStatus =
+        order.payment_status === "completed" ? "completed" : paymentStatus;
       await admin
         .from("orders")
         .update({
-          payment_status: paymentStatus,
-          status: paymentStatus === "completed" ? "completed" : "placed",
+          payment_status: resolvedPaymentStatus,
+          status: resolvedPaymentStatus === "completed" ? "completed" : "placed",
         })
         .eq("id", order.id);
     }

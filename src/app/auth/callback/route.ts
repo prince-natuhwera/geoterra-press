@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 // wherever the flow that sent the email wants to land.
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const next = request.nextUrl.searchParams.get("next") ?? "/account";
+  const requestedNext = request.nextUrl.searchParams.get("next");
+  const next = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/account";
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!;
 
   if (code) {
