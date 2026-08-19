@@ -48,7 +48,7 @@ const organizationJsonLd = {
   name: "GeoTerra Press",
   url: siteUrl,
   description: siteDescription,
-  logo: `${siteUrl}/icon.svg`,
+  logo: `${siteUrl}/logo.png`,
 };
 
 const websiteJsonLd = {
