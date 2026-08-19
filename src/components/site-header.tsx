@@ -32,6 +32,9 @@ export async function SiteHeader() {
           <Link href="/shop" className="hover:text-[#0f172a]">
             Shop
           </Link>
+          <Link href="/contact" className="hover:text-[#0f172a]">
+            Contact
+          </Link>
           {user && (
             <Link href="/account" className="hover:text-[#0f172a]">
               Account
