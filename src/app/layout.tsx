@@ -22,9 +22,6 @@ export const metadata: Metadata = {
     template: "%s — GeoTerra Press",
   },
   description: siteDescription,
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     siteName: "GeoTerra Press",
