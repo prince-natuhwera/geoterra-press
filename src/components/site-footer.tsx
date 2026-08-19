@@ -13,6 +13,9 @@ export function SiteFooter() {
           <Link href="/about" className="hover:text-[#0f172a]">
             About
           </Link>
+          <Link href="/contact" className="hover:text-[#0f172a]">
+            Contact
+          </Link>
           <Link href="/terms" className="hover:text-[#0f172a]">
             Terms
           </Link>
