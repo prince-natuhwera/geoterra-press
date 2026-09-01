@@ -8,8 +8,24 @@ type CartFormat = "ebook" | "hardcopy";
 type CartItemInput = { ebookId: string; format?: CartFormat };
 type OrderItem = { ebookId: string; format: CartFormat; title: string; price: number };
 
+const CHECKOUT_COOLDOWN_MS = 10_000;
+
 export async function checkout(_prevState: unknown, formData: FormData) {
   const { supabase, user } = await requireUser();
+
+  // Cheap spam guard — no infra needed, just checks the user's own most
+  // recent order. Blocks rapid repeat submissions (double-click, retried
+  // script) without touching legitimate one-off checkouts.
+  const { data: recentOrder } = await supabase
+    .from("orders")
+    .select("created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (recentOrder && Date.now() - new Date(recentOrder.created_at).getTime() < CHECKOUT_COOLDOWN_MS) {
+    return { error: "Please wait a few seconds before placing another order." };
+  }
 
   let cartItems: CartItemInput[];
   try {

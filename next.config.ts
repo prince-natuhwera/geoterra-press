@@ -17,6 +17,27 @@ const nextConfig: NextConfig = {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains",
           },
+          {
+            key: "Content-Security-Policy",
+            value: [
+              "default-src 'self'",
+              // Next's hydration/RSC inline scripts and JSON-LD blocks need
+              // 'unsafe-inline' — a nonce-based policy would need per-request
+              // wiring through the proxy, out of scope for this pass.
+              "script-src 'self' 'unsafe-inline'",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: https://gymkmpfkwdjqbmyssukl.supabase.co",
+              "font-src 'self' data:",
+              // Contact form posts client-side to Web3Forms; everything else
+              // (Supabase, PesaPal) is called server-side, not from the browser.
+              "connect-src 'self' https://api.web3forms.com",
+              "form-action 'self'",
+              "frame-ancestors 'self'",
+              "base-uri 'self'",
+              "object-src 'none'",
+              "upgrade-insecure-requests",
+            ].join("; "),
+          },
         ],
       },
     ];
