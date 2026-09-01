@@ -11,6 +11,9 @@ export async function signUp(_prevState: unknown, formData: FormData) {
   if (!email || !password) {
     return { error: "Email and password are required." };
   }
+  if (password.length < 6) {
+    return { error: "Password must be at least 6 characters." };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({

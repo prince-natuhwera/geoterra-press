@@ -40,6 +40,7 @@ export function SignupForm() {
           minLength={6}
           className="input-field"
         />
+        <p className="mt-1.5 text-xs text-[#64748b]">At least 6 characters.</p>
       </div>
 
       <SubmitButton pendingText="Creating account…">Create account</SubmitButton>
