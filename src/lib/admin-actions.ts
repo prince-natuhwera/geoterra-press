@@ -184,6 +184,22 @@ export async function deleteEbook(id: string) {
     };
   }
 
+  // A hardcopy-only sale never creates an entitlements row (it's a physical
+  // good, not a download), so it would otherwise slip past the check above —
+  // including one still mid-fulfillment. Block those too.
+  const { count: hardcopyOrderCount } = await supabase
+    .from("orders")
+    .select("*", { count: "exact", head: true })
+    .eq("payment_status", "completed")
+    .contains("items", [{ ebookId: id, format: "hardcopy" }]);
+
+  if (hardcopyOrderCount && hardcopyOrderCount > 0) {
+    return {
+      error:
+        "This ebook has a completed hardcopy order on record — deleting it would lose that sale's product record while the order may still be in fulfillment. Deactivate it instead to remove it from the shop.",
+    };
+  }
+
   const { data: ebook } = await supabase
     .from("ebooks")
     .select("cover_url, preview_file_path, full_file_path")
@@ -192,6 +208,12 @@ export async function deleteEbook(id: string) {
 
   await supabase.from("ebooks").delete().eq("id", id);
 
+  if (ebook?.cover_url) {
+    const coverPath = ebook.cover_url.split("/").pop();
+    if (coverPath) {
+      await supabase.storage.from("covers").remove([coverPath]);
+    }
+  }
   if (ebook?.preview_file_path) {
     await supabase.storage.from("previews").remove([ebook.preview_file_path]);
   }
