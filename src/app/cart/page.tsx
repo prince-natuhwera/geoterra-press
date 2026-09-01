@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { CartPageClient } from "@/components/cart-page-client";
+
+export const metadata: Metadata = { title: "Your cart", robots: { index: false, follow: false } };
 
 export default async function CartPage() {
   const supabase = await createClient();

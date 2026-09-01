@@ -92,6 +92,7 @@ export async function createEbook(_prevState: unknown, formData: FormData) {
 
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
+  revalidatePath("/");
   redirect("/admin/ebooks?saved=created");
 }
 
@@ -150,6 +151,7 @@ export async function updateEbook(_prevState: unknown, formData: FormData) {
 
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
+  revalidatePath("/");
   redirect("/admin/ebooks?saved=updated");
 }
 
@@ -159,6 +161,7 @@ export async function toggleEbookActive(id: string, active: boolean) {
   if (error) return { error: error.message };
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
+  revalidatePath("/");
   return { error: null };
 }
 
@@ -198,6 +201,7 @@ export async function deleteEbook(id: string) {
 
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
+  revalidatePath("/");
   return { error: null };
 }
 

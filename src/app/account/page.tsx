@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/require-user";
 import { formatPrice } from "@/lib/format";
 import { signDownloadUrl } from "@/lib/downloads";
+
+export const metadata: Metadata = { title: "Your account", robots: { index: false, follow: false } };
 
 function statusBadgeClass(status: string) {
   switch (status) {

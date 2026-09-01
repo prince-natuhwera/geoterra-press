@@ -1,25 +1,9 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { signOut } from "@/lib/auth-actions";
 import { CartCount } from "@/components/cart-count";
 import { BrandMark } from "@/components/brand-mark";
+import { AccountNavLinks, AuthButton } from "@/components/auth-nav";
 
-export async function SiteHeader() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  let isAdmin = false;
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-    isAdmin = profile?.role === "admin";
-  }
-
+export function SiteHeader() {
   return (
     <header className="sticky top-4 z-40 mx-auto w-full max-w-7xl px-4">
       <nav className="glass-nav flex items-center justify-between px-5 py-3">
@@ -35,16 +19,7 @@ export async function SiteHeader() {
           <Link href="/contact" className="hover:text-[#0f172a]">
             Contact
           </Link>
-          {user && (
-            <Link href="/account" className="hover:text-[#0f172a]">
-              Account
-            </Link>
-          )}
-          {isAdmin && (
-            <Link href="/admin" className="hover:text-[#0f172a]">
-              Admin
-            </Link>
-          )}
+          <AccountNavLinks />
         </div>
 
         <div className="flex items-center gap-3">
@@ -52,17 +27,7 @@ export async function SiteHeader() {
             <CartIcon />
             <CartCount />
           </Link>
-          {user ? (
-            <form action={signOut}>
-              <button type="submit" className="btn-secondary h-10 px-4 text-sm">
-                Sign out
-              </button>
-            </form>
-          ) : (
-            <Link href="/login" className="btn-primary h-10 px-4 text-sm">
-              Sign in
-            </Link>
-          )}
+          <AuthButton />
         </div>
       </nav>
     </header>

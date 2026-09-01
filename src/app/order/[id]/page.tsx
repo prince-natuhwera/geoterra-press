@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/require-user";
 import { formatPrice } from "@/lib/format";
 import { getSignedDownloadUrl } from "@/lib/downloads";
 import { ClearCartOnce } from "@/components/clear-cart-once";
+
+export const metadata: Metadata = { title: "Order details", robots: { index: false, follow: false } };
 
 type OrderItem = { ebookId: string; format?: "ebook" | "hardcopy"; title: string; price: number };
 

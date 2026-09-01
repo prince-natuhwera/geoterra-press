@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/require-user";
 import { ResetPasswordForm } from "@/components/reset-password-form";
 
-export const metadata: Metadata = { title: "Set a new password" };
+export const metadata: Metadata = {
+  title: "Set a new password",
+  robots: { index: false, follow: false },
+};
 
 export default async function ResetPasswordPage() {
   // Reaching this page requires an active session — the recovery link's

@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { requireUser } from "@/lib/require-user";
 import { CheckoutForm } from "@/components/checkout-form";
+
+export const metadata: Metadata = { title: "Checkout", robots: { index: false, follow: false } };
 
 export default async function CheckoutPage() {
   const { supabase, user } = await requireUser();

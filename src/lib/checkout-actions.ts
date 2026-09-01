@@ -69,12 +69,27 @@ export async function checkout(_prevState: unknown, formData: FormData) {
   }
 
   const hasHardcopy = items.some((i) => i.format === "hardcopy");
-  const customerPhone = String(formData.get("customerPhone") ?? "").trim();
+  const rawPhone = String(formData.get("customerPhone") ?? "").trim();
   const shippingAddress = String(formData.get("shippingAddress") ?? "").trim();
   const shippingCity = String(formData.get("shippingCity") ?? "").trim();
 
-  if (hasHardcopy && (!customerPhone || !shippingAddress || !shippingCity)) {
+  if (hasHardcopy && (!rawPhone || !shippingAddress || !shippingCity)) {
     return { error: "A phone number and delivery address are required for hardcopy orders." };
+  }
+
+  // Uganda mobile numbers: 07XXXXXXXX (local) or +2567XXXXXXXX (international).
+  // PesaPal uses this number to push the mobile-money payment prompt, so a
+  // malformed value here silently breaks checkout at the payment step.
+  const UG_PHONE = /^(?:\+?256|0)7\d{8}$/;
+  let customerPhone = rawPhone;
+  if (hasHardcopy) {
+    const normalized = rawPhone.replace(/[\s-]/g, "");
+    if (!UG_PHONE.test(normalized)) {
+      return {
+        error: "Enter a valid Uganda phone number, e.g. 0771234567 or +256771234567.",
+      };
+    }
+    customerPhone = normalized.startsWith("0") ? `+256${normalized.slice(1)}` : normalized.startsWith("+") ? normalized : `+${normalized}`;
   }
 
   const total = items.reduce((sum, i) => sum + i.price, 0);
