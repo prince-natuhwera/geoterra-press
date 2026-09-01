@@ -121,24 +121,62 @@ h1, h2, h3, h4 {
 }
 
 .btn-primary {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  overflow: hidden;
   background: linear-gradient(135deg, #22d3ee, #0ea5e9, #8b5cf6);
   color: #ffffff;
   font-weight: 700;
   height: 48px;
-  padding-inline: 24px;
-  border-radius: 12px;
+  padding-inline: 26px;
+  border-radius: 9999px;
   border: none;
-  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.3), 0 2px 8px rgba(15, 23, 42, 0.08);
-  transition: box-shadow 0.2s, transform 0.15s, opacity 0.15s;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22) inset,
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 10px 28px rgba(14, 165, 233, 0.38),
+    0 3px 10px rgba(139, 92, 246, 0.22);
+  transition: box-shadow 0.25s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%);
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.65) 50%, transparent 60%);
+  background-size: 220% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  transition: background-position 0.7s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  box-shadow: 0 12px 32px rgba(14, 165, 233, 0.4), 0 2px 8px rgba(15, 23, 42, 0.1);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.3) inset,
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 16px 40px rgba(14, 165, 233, 0.5),
+    0 6px 18px rgba(139, 92, 246, 0.32);
   transform: translateY(-2px);
+}
+
+.btn-primary:hover:not(:disabled)::after {
+  background-position: -20% 0;
 }
 
 .btn-primary:disabled {
@@ -148,6 +186,8 @@ h1, h2, h3, h4 {
 }
 
 .btn-secondary {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -157,19 +197,23 @@ h1, h2, h3, h4 {
   color: #334155;
   font-weight: 600;
   height: 48px;
-  padding-inline: 24px;
-  border-radius: 12px;
-  transition: background 0.2s, border-color 0.2s;
+  padding-inline: 26px;
+  border-radius: 9999px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease, transform 0.15s ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
   background: rgba(15, 23, 42, 0.05);
-  border-color: rgba(15, 23, 42, 0.16);
+  border-color: rgba(14, 165, 233, 0.35);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 8px 22px rgba(14, 165, 233, 0.18);
+  transform: translateY(-1px);
 }
 
 .btn-secondary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
 }
 
 .gradient-text {
@@ -250,4 +294,192 @@ textarea.input-field {
 
 .upload-field input[type="file"]:hover::file-selector-button {
   opacity: 0.88;
+}
+
+/* ── Focus ring (a11y) ── */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ── Card top accent line (DESIGN.md card pattern) ── */
+.card-top-accent {
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.6), rgba(139, 92, 246, 0.45), transparent);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.skylight-card:hover .card-top-accent,
+.group:hover .card-top-accent {
+  opacity: 1;
+}
+
+/* ── Pills (category filters, tags) ── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: var(--text-muted);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.pill:hover {
+  background: rgba(15, 23, 42, 0.07);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: var(--text-heading);
+}
+
+.pill-active,
+.pill-active:hover {
+  background: linear-gradient(135deg, #22d3ee, #0ea5e9);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.32);
+}
+
+/* ── Photographic hero ── */
+.hero-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  isolation: isolate;
+}
+
+.hero-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(115deg, rgba(8, 15, 34, 0.82) 0%, rgba(14, 44, 74, 0.62) 38%, rgba(94, 46, 145, 0.38) 68%, rgba(94, 46, 145, 0.2) 100%),
+    linear-gradient(to top, rgba(5, 10, 24, 0.55), transparent 45%);
+}
+
+.hero-photo > .hero-photo-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* ── Contour-line motif (signature element) ── */
+.contour-line {
+  color: rgba(14, 165, 233, 0.4);
+}
+
+.contour-line-soft {
+  color: rgba(15, 23, 42, 0.08);
+}
+
+/* ── Editorial divider rows (Why GeoTerra Press) ── */
+.editorial-row {
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  padding-block: 20px;
+  transition: padding-left 0.2s ease;
+}
+
+.editorial-row:first-child {
+  border-top: none;
+}
+
+.editorial-row:hover {
+  padding-left: 6px;
+}
+
+/* ── FAQ accordion ── */
+.accordion-item {
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.accordion-item:first-child {
+  border-top: none;
+}
+
+.accordion-item summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 20px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.accordion-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion-item .accordion-icon {
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+  color: var(--color-cyan);
+}
+
+.accordion-item[open] .accordion-icon {
+  transform: rotate(45deg);
+}
+
+.accordion-item p {
+  padding-bottom: 20px;
+  margin-top: -8px;
+  max-width: 60ch;
+}
+
+/* ── Full-width gradient CTA band ── */
+.cta-band {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #0c1a3a 0%, #142a52 45%, #3a1f63 100%);
+}
+
+.cta-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 60% at 15% 20%, rgba(34, 211, 238, 0.28), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 90% 90%, rgba(236, 72, 153, 0.22), transparent 70%);
+}
+
+/* ── Scroll reveal ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-primary::after {
+    transition: none;
+  }
 }

@@ -23,7 +23,16 @@ export function CartPageClient({ ownedEbookIds }: { ownedEbookIds: string[] }) {
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <div
+          className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full"
+          style={{ background: "linear-gradient(135deg, rgba(34,211,238,0.15), rgba(139,92,246,0.15))" }}
+        >
+          <CartOutlineIcon />
+        </div>
         <h1 className="text-2xl font-extrabold">Your cart is empty</h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm text-[#64748b]">
+          Browse the catalog and add a title — every book has a free sample you can read first.
+        </p>
         <Link href="/shop" className="btn-primary mt-6 inline-flex h-12 px-6">
           Browse the shop
         </Link>
@@ -59,9 +68,11 @@ export function CartPageClient({ ownedEbookIds }: { ownedEbookIds: string[] }) {
             <button
               type="button"
               onClick={() => removeItem(item.ebookId, item.format)}
-              className="text-sm font-semibold text-red-600 hover:underline"
+              aria-label={`Remove ${item.title} from cart`}
+              title="Remove"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-red-500 transition hover:bg-red-50 hover:text-red-600"
             >
-              Remove
+              <TrashIcon />
             </button>
           </div>
         ))}
@@ -74,5 +85,23 @@ export function CartPageClient({ ownedEbookIds }: { ownedEbookIds: string[] }) {
         </Link>
       </div>
     </div>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6h16Z" />
+    </svg>
+  );
+}
+
+function CartOutlineIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="9" cy="21" r="1" />
+      <circle cx="19" cy="21" r="1" />
+      <path d="M2.5 3h2l2.4 12.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6" />
+    </svg>
   );
 }

@@ -30,7 +30,7 @@ export function CheckoutForm({
   }
 
   return (
-    <form action={formAction} className="skylight-card space-y-5 p-6">
+    <form action={formAction} className="skylight-card space-y-6 p-6 sm:p-8">
       <input
         type="hidden"
         name="items"
@@ -38,61 +38,78 @@ export function CheckoutForm({
       />
 
       {state?.error && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{state.error}</p>
+        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{state.error}</p>
       )}
 
-      <div className="space-y-2 border-b border-black/5 pb-4">
-        {items.map((item) => (
-          <div key={`${item.ebookId}-${item.format}`} className="flex justify-between text-sm">
-            <span>
-              {item.title}
-              {item.format === "hardcopy" ? " (hardcopy)" : ""}
-            </span>
-            <span>{formatPrice(item.price)}</span>
+      <div>
+        <p className="eyebrow mb-3 w-fit">Order summary</p>
+        <div className="space-y-2 rounded-xl bg-slate-50/70 p-4">
+          {items.map((item) => (
+            <div key={`${item.ebookId}-${item.format}`} className="flex justify-between text-sm text-[#334155]">
+              <span>
+                {item.title}
+                {item.format === "hardcopy" ? " (hardcopy)" : ""}
+              </span>
+              <span className="font-medium">{formatPrice(item.price)}</span>
+            </div>
+          ))}
+          <div className="flex justify-between border-t border-black/5 pt-3 text-base font-bold text-[#0f172a]">
+            <span>Total</span>
+            <span>{formatPrice(total)}</span>
           </div>
-        ))}
-        <div className="flex justify-between pt-2 font-bold">
-          <span>Total</span>
-          <span>{formatPrice(total)}</span>
         </div>
       </div>
 
-      <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="customerName">
-          Full name
-        </label>
-        <input
-          id="customerName"
-          name="customerName"
-          required
-          defaultValue={defaultName}
-          className="input-field"
-        />
-      </div>
-      <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="customerEmail">
-          Email
-        </label>
-        <input
-          id="customerEmail"
-          name="customerEmail"
-          type="email"
-          required
-          defaultValue={defaultEmail}
-          className="input-field"
-        />
+      <div className="space-y-4">
+        <p className="eyebrow w-fit">Your details</p>
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="customerName">
+            Full name
+          </label>
+          <input
+            id="customerName"
+            name="customerName"
+            required
+            defaultValue={defaultName}
+            className="input-field"
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="customerEmail">
+            Email
+          </label>
+          <input
+            id="customerEmail"
+            name="customerEmail"
+            type="email"
+            required
+            defaultValue={defaultEmail}
+            className="input-field"
+          />
+        </div>
       </div>
       {hasHardcopy && (
-        <div className="space-y-4 border-t border-black/5 pt-4">
-          <p className="text-sm text-[#64748b]">
-            Your cart includes a printed hardcopy — we need a delivery address. It ships after
-            payment is confirmed.
-          </p>
+        <div className="space-y-4 border-t border-black/5 pt-6">
+          <div>
+            <p className="eyebrow mb-2 w-fit">Delivery</p>
+            <p className="text-sm text-[#64748b]">
+              Your cart includes a printed hardcopy — we need a delivery address. It ships after
+              payment is confirmed.
+            </p>
+          </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="customerPhone">
               Phone
             </label>
-            <input id="customerPhone" name="customerPhone" required className="input-field" />
+            <input
+        id="customerPhone"
+        name="customerPhone"
+        type="tel"
+        inputMode="tel"
+        placeholder="0771234567"
+        required
+        className="input-field"
+      />
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="shippingAddress">

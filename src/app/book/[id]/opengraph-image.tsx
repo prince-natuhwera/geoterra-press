@@ -30,6 +30,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         }}
       >
         {ebook?.cover_url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- ImageResponse (satori) requires a plain <img>, not next/image
           <img
             src={ebook.cover_url}
             alt=""

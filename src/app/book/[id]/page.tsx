@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/format";
 import { AddToCartButton } from "@/components/add-to-cart-button";
@@ -11,6 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     .from("ebooks")
     .select("title, author, short_description")
     .eq("id", id)
+    .eq("active", true)
     .single();
   if (!ebook) return {};
   const description = ebook.short_description ?? undefined;
@@ -109,6 +111,19 @@ export default async function BookDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+
+      <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-[#94a3b8]">
+        <Link href="/" className="hover:text-[#0ea5e9]">
+          Home
+        </Link>
+        <span>/</span>
+        <Link href="/shop" className="hover:text-[#0ea5e9]">
+          Shop
+        </Link>
+        <span>/</span>
+        <span className="text-[#64748b]">{ebook.title}</span>
+      </nav>
+
       <div className="grid gap-10 sm:grid-cols-[280px_1fr]">
         <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-slate-100">
           {ebook.cover_url ? (
@@ -149,8 +164,20 @@ export default async function BookDetailPage({
             )}
           </div>
 
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs font-semibold text-[#64748b]">
+            <span className="flex items-center gap-1.5">
+              <TrustIcon /> Instant download
+            </span>
+            <span className="flex items-center gap-1.5">
+              <TrustIcon /> Secured by PesaPal
+            </span>
+            <span className="flex items-center gap-1.5">
+              <TrustIcon /> Yours to keep, always
+            </span>
+          </div>
+
           {ebook.hardcopy_available && ebook.hardcopy_price != null && (
-            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-4">
+            <div className="glass-panel mt-6 flex flex-wrap items-center gap-3 p-4">
               <div className="flex-1">
                 <p className="text-sm font-semibold text-[#0f172a]">
                   Also available as a printed hardcopy
@@ -178,5 +205,22 @@ export default async function BookDetailPage({
         </div>
       </div>
     </div>
+  );
+}
+
+function TrustIcon() {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#0ea5e9"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { EbookCard } from "@/components/ebook-card";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata({
   searchParams,
@@ -71,9 +72,12 @@ export default async function ShopPage({
 
   const { data: ebooks } = await query;
 
+  const resultCount = ebooks?.length ?? 0;
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
-      <h1 className="mb-8 text-3xl font-extrabold">
+      <p className="eyebrow mb-3 w-fit">Catalog</p>
+      <h1 className="mb-8 text-3xl font-extrabold sm:text-4xl">
         <span className="gradient-text">Shop</span> the catalog
       </h1>
 
@@ -91,12 +95,10 @@ export default async function ShopPage({
       </form>
 
       {categories && categories.length > 0 && (
-        <div className="mb-8 flex flex-wrap gap-2">
+        <div className="mb-6 flex flex-wrap gap-2">
           <Link
             href={q ? `/shop?q=${encodeURIComponent(q)}` : "/shop"}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-              !category ? "bg-[#0ea5e9] text-white" : "bg-slate-100 text-[#64748b] hover:bg-slate-200"
-            }`}
+            className={`pill ${!category ? "pill-active" : ""}`}
           >
             All
           </Link>
@@ -104,11 +106,7 @@ export default async function ShopPage({
             <Link
               key={c.id}
               href={`/shop?category=${c.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                category === c.id
-                  ? "bg-[#0ea5e9] text-white"
-                  : "bg-slate-100 text-[#64748b] hover:bg-slate-200"
-              }`}
+              className={`pill ${category === c.id ? "pill-active" : ""}`}
             >
               {c.name}
             </Link>
@@ -116,15 +114,21 @@ export default async function ShopPage({
         </div>
       )}
 
-      {ebooks && ebooks.length > 0 ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
-          {ebooks.map((ebook) => (
-            <EbookCard key={ebook.id} ebook={ebook} />
-          ))}
-        </div>
-      ) : (
-        <p className="py-12 text-center text-[#94a3b8]">No ebooks match your search.</p>
-      )}
+      <p className="mb-6 text-sm text-[#94a3b8]">
+        {resultCount} {resultCount === 1 ? "ebook" : "ebooks"} found
+      </p>
+
+      <Reveal>
+        {ebooks && ebooks.length > 0 ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+            {ebooks.map((ebook) => (
+              <EbookCard key={ebook.id} ebook={ebook} />
+            ))}
+          </div>
+        ) : (
+          <p className="py-12 text-center text-[#94a3b8]">No ebooks match your search.</p>
+        )}
+      </Reveal>
     </div>
   );
 }
