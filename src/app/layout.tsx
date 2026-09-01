@@ -5,6 +5,7 @@ import { CartProvider } from "@/lib/cart-context";
 import { SkylightBackground } from "@/components/skylight-background";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { FloatingContactButtons } from "@/components/floating-contact-buttons";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -84,6 +85,7 @@ export default function RootLayout({
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />
+          <FloatingContactButtons />
         </CartProvider>
       </body>
     </html>
