@@ -47,6 +47,8 @@ export type Database = {
           preview_file_path: string | null
           price: number
           short_description: string | null
+          subtitle: string | null
+          contents: string[]
           title: string
         }
         Insert: {
@@ -63,6 +65,8 @@ export type Database = {
           preview_file_path?: string | null
           price: number
           short_description?: string | null
+          subtitle?: string | null
+          contents?: string[]
           title: string
         }
         Update: {
@@ -79,6 +83,8 @@ export type Database = {
           preview_file_path?: string | null
           price?: number
           short_description?: string | null
+          subtitle?: string | null
+          contents?: string[]
           title?: string
         }
         Relationships: [

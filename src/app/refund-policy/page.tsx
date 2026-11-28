@@ -31,7 +31,7 @@ export default function RefundPolicyPage() {
         on your account.
       </p>
 
-      <h2 id="exceptions" className="font-bold text-[#0f172a]">
+      <h2 id="exceptions" className="font-medium text-ink">
         Exceptions
       </h2>
       <p>We will issue a refund if:</p>
@@ -45,7 +45,7 @@ export default function RefundPolicyPage() {
         within 7 days of purchase.
       </p>
 
-      <h2 id="hardcopy" className="font-bold text-[#0f172a]">
+      <h2 id="hardcopy" className="font-medium text-ink">
         Printed hardcopy editions
       </h2>
       <p>

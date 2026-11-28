@@ -1,0 +1,48 @@
+{
+  "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+  "photos": [
+    {
+      "file": "photo-f167437470-960.jpg",
+      "files": [
+        "photo-f167437470-500.jpg",
+        "photo-f167437470-960.jpg"
+      ],
+      "id": "f167437470",
+      "alt": "Green Haven, Aerial View of Farmland along the Sipi slopes",
+      "by": "Jameswasswa",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Green_Haven,_Aerial_View_of_Farmland_along_the_Sipi_slopes.jpg",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "file": "photo-f198256399-960.jpg",
+      "files": [
+        "photo-f198256399-500.jpg",
+        "photo-f198256399-960.jpg"
+      ],
+      "id": "f198256399",
+      "alt": "Total station coastal survey",
+      "by": "Cvstr",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Total_station_coastal_survey.jpg",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "file": "photo-f199734471.jpg",
+      "files": [
+        "photo-f199734471-500.jpg",
+        "photo-f199734471-960.jpg",
+        "photo-f199734471.jpg"
+      ],
+      "id": "f199734471",
+      "alt": "QS Trinity",
+      "by": "Quantum Systems",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:QS_Trinity.jpg",
+      "source": "Wikimedia Commons"
+    }
+  ]
+}

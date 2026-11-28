@@ -15,21 +15,21 @@ export function SignupForm() {
       )}
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="fullName">
+        <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="fullName">
           Full name
         </label>
         <input id="fullName" name="fullName" type="text" required className="input-field" />
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="email">
+        <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="email">
           Email
         </label>
         <input id="email" name="email" type="email" required className="input-field" />
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="password">
+        <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="password">
           Password
         </label>
         <input
@@ -40,14 +40,14 @@ export function SignupForm() {
           minLength={6}
           className="input-field"
         />
-        <p className="mt-1.5 text-xs text-[#64748b]">At least 6 characters.</p>
+        <p className="mt-1.5 text-xs text-muted">At least 6 characters.</p>
       </div>
 
       <SubmitButton pendingText="Creating account…">Create account</SubmitButton>
 
-      <p className="text-center text-sm text-[#64748b]">
+      <p className="text-center text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-[#0ea5e9] hover:underline">
+        <Link href="/login" className="font-medium text-accent hover:underline">
           Sign in
         </Link>
       </p>

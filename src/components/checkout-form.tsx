@@ -21,7 +21,7 @@ export function CheckoutForm({
   if (items.length === 0) {
     return (
       <div className="skylight-card p-6 text-center">
-        <p className="text-[#64748b]">Your cart is empty.</p>
+        <p className="text-muted">Your cart is empty.</p>
         <Link href="/shop" className="btn-primary mt-4 inline-flex h-11 px-5 text-sm">
           Browse the shop
         </Link>
@@ -43,9 +43,9 @@ export function CheckoutForm({
 
       <div>
         <p className="eyebrow mb-3 w-fit">Order summary</p>
-        <div className="space-y-2 rounded-xl bg-slate-50/70 p-4">
+        <div className="space-y-2 rounded-xl bg-surface/70 p-4">
           {items.map((item) => (
-            <div key={`${item.ebookId}-${item.format}`} className="flex justify-between text-sm text-[#334155]">
+            <div key={`${item.ebookId}-${item.format}`} className="flex justify-between text-sm text-body">
               <span>
                 {item.title}
                 {item.format === "hardcopy" ? " (hardcopy)" : ""}
@@ -53,7 +53,7 @@ export function CheckoutForm({
               <span className="font-medium">{formatPrice(item.price)}</span>
             </div>
           ))}
-          <div className="flex justify-between border-t border-black/5 pt-3 text-base font-bold text-[#0f172a]">
+          <div className="flex justify-between border-t border-line pt-3 text-base font-medium text-ink">
             <span>Total</span>
             <span>{formatPrice(total)}</span>
           </div>
@@ -63,7 +63,7 @@ export function CheckoutForm({
       <div className="space-y-4">
         <p className="eyebrow w-fit">Your details</p>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="customerName">
+          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="customerName">
             Full name
           </label>
           <input
@@ -75,7 +75,7 @@ export function CheckoutForm({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="customerEmail">
+          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="customerEmail">
             Email
           </label>
           <input
@@ -89,16 +89,16 @@ export function CheckoutForm({
         </div>
       </div>
       {hasHardcopy && (
-        <div className="space-y-4 border-t border-black/5 pt-6">
+        <div className="space-y-4 border-t border-line pt-6">
           <div>
             <p className="eyebrow mb-2 w-fit">Delivery</p>
-            <p className="text-sm text-[#64748b]">
+            <p className="text-sm text-muted">
               Your cart includes a printed hardcopy — we need a delivery address. It ships after
               payment is confirmed.
             </p>
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="customerPhone">
+            <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="customerPhone">
               Phone
             </label>
             <input
@@ -112,13 +112,13 @@ export function CheckoutForm({
       />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="shippingAddress">
+            <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="shippingAddress">
               Delivery address
             </label>
             <input id="shippingAddress" name="shippingAddress" required className="input-field" />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="shippingCity">
+            <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="shippingCity">
               City
             </label>
             <input id="shippingCity" name="shippingCity" required className="input-field" />

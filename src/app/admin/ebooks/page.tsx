@@ -24,7 +24,7 @@ export default async function AdminEbooksPage({
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-lg font-bold">Ebooks</h2>
+        <h2 className="text-lg font-medium">Ebooks</h2>
         <Link href="/admin/ebooks/new" className="btn-primary h-10 px-4 text-sm">
           + New ebook
         </Link>
@@ -39,7 +39,7 @@ export default async function AdminEbooksPage({
       <div className="skylight-card overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-black/5 text-left text-[#64748b]">
+            <tr className="border-b border-line text-left text-muted">
               <th className="px-5 py-3">Title</th>
               <th className="px-5 py-3">Price</th>
               <th className="px-5 py-3">Status</th>
@@ -48,11 +48,11 @@ export default async function AdminEbooksPage({
           </thead>
           <tbody>
             {(ebooks ?? []).map((ebook) => (
-              <tr key={ebook.id} className="border-b border-black/5 last:border-0">
+              <tr key={ebook.id} className="border-b border-line last:border-0">
                 <td className="px-5 py-3">
                   <Link
                     href={`/admin/ebooks/${ebook.id}/edit`}
-                    className="font-medium text-[#0f172a] hover:text-[#0ea5e9]"
+                    className="font-medium text-ink hover:text-accent"
                   >
                     {ebook.title}
                   </Link>
@@ -60,10 +60,10 @@ export default async function AdminEbooksPage({
                 <td className="px-5 py-3">{formatPrice(ebook.price)}</td>
                 <td className="px-5 py-3">
                   <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                       ebook.active
                         ? "bg-emerald-50 text-emerald-700"
-                        : "bg-slate-100 text-slate-500"
+                        : "bg-surface text-muted"
                     }`}
                   >
                     {ebook.active ? "Active" : "Inactive"}
@@ -76,7 +76,7 @@ export default async function AdminEbooksPage({
             ))}
             {(ebooks ?? []).length === 0 && (
               <tr>
-                <td colSpan={4} className="px-5 py-8 text-center text-[#94a3b8]">
+                <td colSpan={4} className="px-5 py-8 text-center text-muted">
                   No ebooks yet. Create your first one.
                 </td>
               </tr>

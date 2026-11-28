@@ -10,7 +10,7 @@ export default async function NewEbookPage() {
 
   return (
     <div>
-      <h2 className="mb-6 text-lg font-bold">New ebook</h2>
+      <h2 className="mb-6 text-lg font-medium">New ebook</h2>
       <EbookForm mode="create" categories={categories ?? []} />
     </div>
   );

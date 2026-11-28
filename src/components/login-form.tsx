@@ -38,7 +38,7 @@ export function LoginForm({
       )}
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="email">
+        <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="email">
           Email
         </label>
         <input id="email" name="email" type="email" required className="input-field" />
@@ -46,10 +46,10 @@ export function LoginForm({
 
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <label className="block text-sm font-medium text-[#334155]" htmlFor="password">
+          <label className="block text-sm font-medium text-body" htmlFor="password">
             Password
           </label>
-          <Link href="/forgot-password" className="text-xs font-medium text-[#0ea5e9] hover:underline">
+          <Link href="/forgot-password" className="text-xs font-medium text-accent hover:underline">
             Forgot password?
           </Link>
         </div>
@@ -58,9 +58,9 @@ export function LoginForm({
 
       <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
 
-      <p className="text-center text-sm text-[#64748b]">
+      <p className="text-center text-sm text-muted">
         Don&apos;t have an account?{" "}
-        <Link href="/signup" className="font-medium text-[#0ea5e9] hover:underline">
+        <Link href="/signup" className="font-medium text-accent hover:underline">
           Sign up
         </Link>
       </p>

@@ -21,6 +21,14 @@ async function uploadFile(supabase: Supa, bucket: string, file: File) {
   return path;
 }
 
+// One chapter per line in the admin textarea.
+function parseContents(formData: FormData): string[] {
+  return String(formData.get("contents") ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
 async function resolveCategoryId(supabase: Supa, formData: FormData): Promise<string | null> {
   const newCategory = String(formData.get("newCategory") ?? "").trim();
   if (newCategory) {
@@ -77,6 +85,8 @@ export async function createEbook(_prevState: unknown, formData: FormData) {
       category_id: categoryId,
       short_description: String(formData.get("shortDescription") ?? "").trim() || null,
       long_description: String(formData.get("longDescription") ?? "").trim() || null,
+      subtitle: String(formData.get("subtitle") ?? "").trim() || null,
+      contents: parseContents(formData),
       price,
       cover_url: coverUrl,
       preview_file_path: previewPath,
@@ -92,7 +102,7 @@ export async function createEbook(_prevState: unknown, formData: FormData) {
 
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/admin/ebooks?saved=created");
 }
 
@@ -121,6 +131,8 @@ export async function updateEbook(_prevState: unknown, formData: FormData) {
       category_id: categoryId,
       short_description: String(formData.get("shortDescription") ?? "").trim() || null,
       long_description: String(formData.get("longDescription") ?? "").trim() || null,
+      subtitle: String(formData.get("subtitle") ?? "").trim() || null,
+      contents: parseContents(formData),
       price,
       active: formData.get("active") === "on",
       hardcopy_available: hardcopyAvailable,
@@ -151,7 +163,7 @@ export async function updateEbook(_prevState: unknown, formData: FormData) {
 
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/admin/ebooks?saved=updated");
 }
 
@@ -161,7 +173,7 @@ export async function toggleEbookActive(id: string, active: boolean) {
   if (error) return { error: error.message };
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { error: null };
 }
 
@@ -223,7 +235,7 @@ export async function deleteEbook(id: string) {
 
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { error: null };
 }
 

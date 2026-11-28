@@ -44,15 +44,15 @@ export default async function AdminHomePage() {
       </div>
 
       <div className="skylight-card mt-6 p-6">
-        <h3 className="mb-4 font-semibold">Best sellers</h3>
+        <h3 className="mb-4 font-medium">Best sellers</h3>
         {bestSellers.length === 0 ? (
-          <p className="text-sm text-[#94a3b8]">No completed sales yet.</p>
+          <p className="text-sm text-muted">No completed sales yet.</p>
         ) : (
           <ul className="divide-y divide-black/5">
             {bestSellers.map((item) => (
               <li key={item.title} className="flex items-center justify-between py-2 text-sm">
                 <span>{item.title}</span>
-                <span className="font-semibold text-[#64748b]">
+                <span className="font-medium text-muted">
                   {item.count} sold
                 </span>
               </li>
@@ -75,8 +75,8 @@ function StatCard({
 }) {
   return (
     <Link href={href} className="skylight-card block p-6">
-      <p className="text-sm text-[#64748b]">{label}</p>
-      <p className="mt-2 text-3xl font-extrabold text-[#0f172a]">{value}</p>
+      <p className="text-sm text-muted">{label}</p>
+      <p className="mt-2 text-3xl text-ink">{value}</p>
     </Link>
   );
 }

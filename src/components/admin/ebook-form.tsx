@@ -13,6 +13,8 @@ type EbookDefaults = {
   categoryId?: string | null;
   shortDescription?: string | null;
   longDescription?: string | null;
+  subtitle?: string | null;
+  contents?: string[];
   price?: number;
   active?: boolean;
   hasCover?: boolean;
@@ -46,7 +48,7 @@ export function EbookForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="title">
+          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="title">
             Title
           </label>
           <input
@@ -58,7 +60,7 @@ export function EbookForm({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="author">
+          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="author">
             Author
           </label>
           <input
@@ -72,7 +74,7 @@ export function EbookForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#334155]">Category</label>
+          <label className="mb-1.5 block text-sm font-medium text-body">Category</label>
           {!addingCategory ? (
             <div className="flex gap-2">
               <select
@@ -115,7 +117,7 @@ export function EbookForm({
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="price">
+          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="price">
             Price (UGX)
           </label>
           <input
@@ -131,8 +133,8 @@ export function EbookForm({
         </div>
       </div>
 
-      <div className="rounded-xl bg-slate-50 p-4">
-        <label className="flex items-center gap-2 text-sm font-medium text-[#334155]">
+      <div className="rounded-xl bg-surface p-4">
+        <label className="flex items-center gap-2 text-sm font-medium text-body">
           <input
             type="checkbox"
             name="hardcopyAvailable"
@@ -145,7 +147,7 @@ export function EbookForm({
         {hardcopyAvailable && (
           <div className="mt-3 max-w-xs">
             <label
-              className="mb-1.5 block text-sm font-medium text-[#334155]"
+              className="mb-1.5 block text-sm font-medium text-body"
               htmlFor="hardcopyPrice"
             >
               Hardcopy price (UGX)
@@ -166,7 +168,7 @@ export function EbookForm({
 
       <div>
         <label
-          className="mb-1.5 block text-sm font-medium text-[#334155]"
+          className="mb-1.5 block text-sm font-medium text-body"
           htmlFor="shortDescription"
         >
           Short description (shown on listing cards)
@@ -182,7 +184,7 @@ export function EbookForm({
 
       <div>
         <label
-          className="mb-1.5 block text-sm font-medium text-[#334155]"
+          className="mb-1.5 block text-sm font-medium text-body"
           htmlFor="longDescription"
         >
           Full description
@@ -196,20 +198,46 @@ export function EbookForm({
         />
       </div>
 
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="subtitle">
+            Subtitle
+          </label>
+          <input
+            id="subtitle"
+            name="subtitle"
+            defaultValue={defaults?.subtitle ?? ""}
+            className="input-field"
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="contents">
+            Chapters (one per line)
+          </label>
+          <textarea
+            id="contents"
+            name="contents"
+            rows={4}
+            defaultValue={(defaults?.contents ?? []).join("\n")}
+            className="input-field"
+          />
+        </div>
+      </div>
+
       <div className="grid gap-5 sm:grid-cols-3">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="cover">
+          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="cover">
             Cover image
           </label>
           <div className="upload-field">
             <input id="cover" name="cover" type="file" accept="image/*" />
           </div>
-          <p className="mt-1.5 text-xs text-[#94a3b8]">
+          <p className="mt-1.5 text-xs text-muted">
             {defaults?.hasCover ? "Optional — replaces the current cover" : "Optional — PNG or JPG"}
           </p>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="preview">
+          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="preview">
             Preview PDF
           </label>
           <div className="upload-field">
@@ -221,14 +249,14 @@ export function EbookForm({
               required={mode === "create"}
             />
           </div>
-          <p className="mt-1.5 text-xs text-[#94a3b8]">
+          <p className="mt-1.5 text-xs text-muted">
             {defaults?.hasPreview
               ? "Optional — replaces the current sample"
               : "Required — the free sample chapter"}
           </p>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="full">
+          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="full">
             Full PDF
           </label>
           <div className="upload-field">
@@ -240,13 +268,13 @@ export function EbookForm({
               required={mode === "create"}
             />
           </div>
-          <p className="mt-1.5 text-xs text-[#94a3b8]">
+          <p className="mt-1.5 text-xs text-muted">
             {defaults?.hasFull ? "Optional — replaces the current file" : "Required — the complete ebook"}
           </p>
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-[#334155]">
+      <label className="flex items-center gap-2 text-sm text-body">
         <input
           type="checkbox"
           name="active"

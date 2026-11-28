@@ -14,7 +14,7 @@ export default async function EditEbookPage({
     supabase
       .from("ebooks")
       .select(
-        "id, title, author, category_id, short_description, long_description, price, active, cover_url, preview_file_path, full_file_path, hardcopy_available, hardcopy_price",
+        "id, title, author, category_id, short_description, long_description, subtitle, contents, price, active, cover_url, preview_file_path, full_file_path, hardcopy_available, hardcopy_price",
       )
       .eq("id", id)
       .single(),
@@ -25,7 +25,7 @@ export default async function EditEbookPage({
 
   return (
     <div>
-      <h2 className="mb-6 text-lg font-bold">Edit ebook</h2>
+      <h2 className="mb-6 text-lg font-medium">Edit ebook</h2>
       <EbookForm
         mode="edit"
         categories={categories ?? []}
@@ -36,6 +36,8 @@ export default async function EditEbookPage({
           categoryId: ebook.category_id,
           shortDescription: ebook.short_description,
           longDescription: ebook.long_description,
+          subtitle: ebook.subtitle,
+          contents: ebook.contents,
           price: ebook.price,
           active: ebook.active,
           hasCover: !!ebook.cover_url,

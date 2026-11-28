@@ -10,7 +10,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <div className="mb-8 flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-2xl font-extrabold">
+        <h1 className="mr-auto text-2xl">
           Admin <span className="gradient-text">console</span>
         </h1>
         <Link href="/admin/ebooks" className="btn-secondary h-10 px-4 text-sm">

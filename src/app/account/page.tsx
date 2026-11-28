@@ -44,14 +44,14 @@ export default async function AccountPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
-      <h1 className="mb-2 text-3xl font-extrabold">
+      <h1 className="mb-2 text-3xl">
         <span className="gradient-text">Account</span>
       </h1>
-      <p className="mb-10 text-[#64748b]">
+      <p className="mb-10 text-muted">
         {profile?.full_name || user.email} · {user.email}
       </p>
 
-      <h2 className="mb-4 text-lg font-bold">Your library</h2>
+      <h2 className="mb-4 text-lg font-medium">Your library</h2>
       <div className="skylight-card mb-10 divide-y divide-black/5 p-0">
         {library.length > 0 ? (
           library.map((book) => (
@@ -62,14 +62,14 @@ export default async function AccountPage() {
                   Download PDF
                 </a>
               ) : (
-                <span className="text-sm text-[#94a3b8]">Unavailable</span>
+                <span className="text-sm text-muted">Unavailable</span>
               )}
             </div>
           ))
         ) : (
-          <p className="p-6 text-center text-[#94a3b8]">
+          <p className="p-6 text-center text-muted">
             No purchases yet.{" "}
-            <Link href="/shop" className="font-semibold text-[#0ea5e9] hover:underline">
+            <Link href="/shop" className="font-medium text-accent hover:underline">
               Browse the shop
             </Link>
             .
@@ -77,11 +77,11 @@ export default async function AccountPage() {
         )}
       </div>
 
-      <h2 className="mb-4 text-lg font-bold">Order history</h2>
+      <h2 className="mb-4 text-lg font-medium">Order history</h2>
       <div className="skylight-card overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-black/5 text-left text-[#64748b]">
+            <tr className="border-b border-line text-left text-muted">
               <th className="px-5 py-3">Order</th>
               <th className="px-5 py-3">Total</th>
               <th className="px-5 py-3">Payment</th>
@@ -90,11 +90,11 @@ export default async function AccountPage() {
           </thead>
           <tbody>
             {(orders ?? []).map((order) => (
-              <tr key={order.id} className="border-b border-black/5 last:border-0">
+              <tr key={order.id} className="border-b border-line last:border-0">
                 <td className="px-5 py-3">
                   <Link
                     href={`/order/${order.id}`}
-                    className="font-medium text-[#0f172a] hover:text-[#0ea5e9]"
+                    className="font-medium text-ink hover:text-accent"
                   >
                     {order.id.slice(0, 8)}
                   </Link>
@@ -102,12 +102,12 @@ export default async function AccountPage() {
                 <td className="px-5 py-3">{formatPrice(order.total)}</td>
                 <td className="px-5 py-3">
                   <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${statusBadgeClass(order.payment_status)}`}
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${statusBadgeClass(order.payment_status)}`}
                   >
                     {order.payment_status}
                   </span>
                 </td>
-                <td className="px-5 py-3 text-[#64748b]">
+                <td className="px-5 py-3 text-muted">
                   {new Date(order.created_at).toLocaleDateString("en-UG", {
                     year: "numeric",
                     month: "short",
@@ -118,7 +118,7 @@ export default async function AccountPage() {
             ))}
             {(orders ?? []).length === 0 && (
               <tr>
-                <td colSpan={4} className="px-5 py-8 text-center text-[#94a3b8]">
+                <td colSpan={4} className="px-5 py-8 text-center text-muted">
                   No orders yet.
                 </td>
               </tr>

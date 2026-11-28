@@ -21,7 +21,7 @@ export default async function AdminOrderDetailPage({
 
   return (
     <div className="max-w-2xl">
-      <h2 className="mb-6 text-lg font-bold">Order {order.id.slice(0, 8)}</h2>
+      <h2 className="mb-6 text-lg font-medium">Order {order.id.slice(0, 8)}</h2>
 
       <div className="skylight-card mb-5 space-y-2 p-6 text-sm">
         <Row label="Customer" value={order.customer_name || "—"} />
@@ -31,8 +31,8 @@ export default async function AdminOrderDetailPage({
           label="Placed"
           value={new Date(order.created_at).toLocaleString("en-UG")}
         />
-        <div className="flex items-center justify-between border-b border-black/5 py-1.5">
-          <span className="text-[#64748b]">Payment status</span>
+        <div className="flex items-center justify-between border-b border-line py-1.5">
+          <span className="text-muted">Payment status</span>
           <div className="flex items-center gap-3">
             <span className="capitalize">{order.payment_status}</span>
             {order.payment_status === "pending" && <ExpireOrderButton orderId={order.id} />}
@@ -46,7 +46,7 @@ export default async function AdminOrderDetailPage({
       {order.shipping_status !== "not_applicable" && (
         <div className="skylight-card mb-5 space-y-2 p-6 text-sm">
           <div className="mb-1 flex items-center justify-between">
-            <h3 className="font-semibold">Hardcopy delivery</h3>
+            <h3 className="font-medium">Hardcopy delivery</h3>
             <OrderShippingActions orderId={order.id} shippingStatus={order.shipping_status} />
           </div>
           <Row label="Shipping status" value={order.shipping_status} capitalize />
@@ -58,18 +58,18 @@ export default async function AdminOrderDetailPage({
       <div className="skylight-card p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-black/5 text-left text-[#64748b]">
+            <tr className="border-b border-line text-left text-muted">
               <th className="px-5 py-3">Item</th>
               <th className="px-5 py-3 text-right">Price</th>
             </tr>
           </thead>
           <tbody>
             {items.map((item, i) => (
-              <tr key={i} className="border-b border-black/5 last:border-0">
+              <tr key={i} className="border-b border-line last:border-0">
                 <td className="px-5 py-3">
                   {item.title}
                   {item.format === "hardcopy" && (
-                    <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-[#64748b]">
+                    <span className="ml-2 rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-muted">
                       Hardcopy
                     </span>
                   )}
@@ -80,8 +80,8 @@ export default async function AdminOrderDetailPage({
           </tbody>
           <tfoot>
             <tr>
-              <td className="px-5 py-3 font-semibold">Total</td>
-              <td className="px-5 py-3 text-right font-semibold">{formatPrice(order.total)}</td>
+              <td className="px-5 py-3 font-medium">Total</td>
+              <td className="px-5 py-3 text-right font-medium">{formatPrice(order.total)}</td>
             </tr>
           </tfoot>
         </table>
@@ -100,8 +100,8 @@ function Row({
   capitalize?: boolean;
 }) {
   return (
-    <div className="flex justify-between border-b border-black/5 py-1.5 last:border-0">
-      <span className="text-[#64748b]">{label}</span>
+    <div className="flex justify-between border-b border-line py-1.5 last:border-0">
+      <span className="text-muted">{label}</span>
       <span className={capitalize ? "capitalize" : ""}>{value}</span>
     </div>
   );

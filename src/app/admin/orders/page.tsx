@@ -16,7 +16,7 @@ function statusBadgeClass(status: string) {
     case "cancelled":
       return "bg-red-50 text-red-600";
     default:
-      return "bg-slate-100 text-slate-500";
+      return "bg-surface text-muted";
   }
 }
 
@@ -63,16 +63,16 @@ export default async function AdminOrdersPage({
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">Orders</h2>
+        <h2 className="text-lg font-medium">Orders</h2>
         <div className="flex flex-wrap items-center gap-2">
           {PAYMENT_FILTERS.map((f) => (
             <Link
               key={f}
               href={f === "all" ? "/admin/orders" : `/admin/orders?payment=${f}`}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium capitalize ${
                 activeFilter === f
-                  ? "bg-[#0ea5e9] text-white"
-                  : "bg-slate-100 text-[#64748b] hover:bg-slate-200"
+                  ? "bg-ink text-inv-ink"
+                  : "bg-surface text-muted hover:bg-surface-2"
               }`}
             >
               {f}
@@ -94,7 +94,7 @@ export default async function AdminOrdersPage({
       <div className="skylight-card overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-black/5 text-left text-[#64748b]">
+            <tr className="border-b border-line text-left text-muted">
               <th className="px-5 py-3">Customer</th>
               <th className="px-5 py-3">Total</th>
               <th className="px-5 py-3">Payment</th>
@@ -105,11 +105,11 @@ export default async function AdminOrdersPage({
           </thead>
           <tbody>
             {(orders ?? []).map((order) => (
-              <tr key={order.id} className="border-b border-black/5 last:border-0">
+              <tr key={order.id} className="border-b border-line last:border-0">
                 <td className="px-5 py-3">
                   <Link
                     href={`/admin/orders/${order.id}`}
-                    className="font-medium text-[#0f172a] hover:text-[#0ea5e9]"
+                    className="font-medium text-ink hover:text-accent"
                   >
                     {order.customer_name || order.customer_email || order.id.slice(0, 8)}
                   </Link>
@@ -117,7 +117,7 @@ export default async function AdminOrdersPage({
                 <td className="px-5 py-3">{formatPrice(order.total)}</td>
                 <td className="px-5 py-3">
                   <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${statusBadgeClass(order.payment_status)}`}
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${statusBadgeClass(order.payment_status)}`}
                   >
                     {order.payment_status}
                   </span>
@@ -125,16 +125,16 @@ export default async function AdminOrdersPage({
                 <td className="px-5 py-3 capitalize">{order.status}</td>
                 <td className="px-5 py-3">
                   {order.shipping_status === "not_applicable" ? (
-                    <span className="text-[#94a3b8]">—</span>
+                    <span className="text-muted">—</span>
                   ) : (
                     <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${statusBadgeClass(order.shipping_status)}`}
+                      className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${statusBadgeClass(order.shipping_status)}`}
                     >
                       {order.shipping_status}
                     </span>
                   )}
                 </td>
-                <td className="px-5 py-3 text-[#64748b]">
+                <td className="px-5 py-3 text-muted">
                   {new Date(order.created_at).toLocaleDateString("en-UG", {
                     year: "numeric",
                     month: "short",
@@ -145,7 +145,7 @@ export default async function AdminOrdersPage({
             ))}
             {(orders ?? []).length === 0 && (
               <tr>
-                <td colSpan={6} className="px-5 py-8 text-center text-[#94a3b8]">
+                <td colSpan={6} className="px-5 py-8 text-center text-muted">
                   No orders found.
                 </td>
               </tr>
@@ -156,7 +156,7 @@ export default async function AdminOrdersPage({
 
       {totalPages > 1 && (
         <div className="mt-4 flex items-center justify-between text-sm">
-          <span className="text-[#64748b]">
+          <span className="text-muted">
             Page {page} of {totalPages} ({count} order{count === 1 ? "" : "s"})
           </span>
           <div className="flex gap-2">

@@ -23,7 +23,7 @@ export function ForgotPasswordForm() {
       )}
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="email">
+        <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="email">
           Email
         </label>
         <input id="email" name="email" type="email" required className="input-field" />
@@ -31,9 +31,9 @@ export function ForgotPasswordForm() {
 
       <SubmitButton pendingText="Sending…">Send reset link</SubmitButton>
 
-      <p className="text-center text-sm text-[#64748b]">
+      <p className="text-center text-sm text-muted">
         Remembered it?{" "}
-        <Link href="/login" className="font-medium text-[#0ea5e9] hover:underline">
+        <Link href="/login" className="font-medium text-accent hover:underline">
           Sign in
         </Link>
       </p>

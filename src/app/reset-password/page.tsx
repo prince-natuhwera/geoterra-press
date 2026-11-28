@@ -15,7 +15,7 @@ export default async function ResetPasswordPage() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
       <div className="skylight-card p-8">
-        <h1 className="mb-6 text-2xl font-extrabold">
+        <h1 className="mb-6 text-2xl">
           Set a <span className="gradient-text">new password</span>
         </h1>
         <ResetPasswordForm />

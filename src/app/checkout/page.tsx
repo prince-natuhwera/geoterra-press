@@ -14,7 +14,7 @@ export default async function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="mb-8 text-3xl font-extrabold">
+      <h1 className="mb-8 text-3xl">
         <span className="gradient-text">Checkout</span>
       </h1>
       <CheckoutForm defaultName={profile?.full_name ?? ""} defaultEmail={user.email ?? ""} />

@@ -64,7 +64,7 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
 
       {confirming ? (
         <>
-          <span className="text-xs text-[#64748b]">Delete permanently?</span>
+          <span className="text-xs text-muted">Delete permanently?</span>
           <button
             type="button"
             disabled={isPending}
@@ -74,7 +74,7 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
                 router.refresh();
               })
             }
-            className="h-9 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+            className="h-9 rounded-lg bg-red-600 px-3 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-60"
           >
             {isPending ? "Deleting…" : "Yes, delete"}
           </button>
@@ -90,7 +90,7 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="h-9 rounded-lg px-3 text-xs font-semibold text-red-600 hover:bg-red-50"
+          className="h-9 rounded-lg px-3 text-xs font-medium text-red-600 hover:bg-red-50"
         >
           Delete
         </button>

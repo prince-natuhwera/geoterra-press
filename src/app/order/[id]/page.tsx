@@ -67,9 +67,9 @@ export default async function OrderPage({
         />
       )}
 
-      <h1 className="mb-6 text-2xl font-extrabold">Order {order.id.slice(0, 8)}</h1>
+      <h1 className="mb-6 text-2xl">Order {order.id.slice(0, 8)}</h1>
 
-      <div className={`mb-6 rounded-lg px-4 py-3 text-sm font-semibold ${copy.tone}`}>
+      <div className={`mb-6 rounded-lg px-4 py-3 text-sm font-medium ${copy.tone}`}>
         {copy.title}
       </div>
 
@@ -81,7 +81,7 @@ export default async function OrderPage({
       )}
 
       {order.payment_status === "pending" && (
-        <p className="mb-6 text-sm text-[#64748b]">
+        <p className="mb-6 text-sm text-muted">
           This page updates automatically once PesaPal confirms your payment. Refresh in a moment
           if you just paid.
         </p>
@@ -94,33 +94,33 @@ export default async function OrderPage({
                 <span>
                   {item.title}
                   {item.format === "hardcopy" && (
-                    <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-[#64748b]">
+                    <span className="ml-2 rounded-full bg-surface px-2 py-0.5 text-[10px] font-medium text-muted">
                       Hardcopy
                     </span>
                   )}
                 </span>
                 {item.format === "hardcopy" ? (
-                  <span className="text-sm text-[#64748b]">Ships to your address</span>
+                  <span className="text-sm text-muted">Ships to your address</span>
                 ) : url ? (
                   <a href={url} className="btn-primary h-9 px-4 text-sm">
                     Download PDF
                   </a>
                 ) : (
-                  <span className="text-sm text-[#94a3b8]">Link unavailable</span>
+                  <span className="text-sm text-muted">Link unavailable</span>
                 )}
               </div>
             ))
           : items.map((item) => (
               <div key={`${item.ebookId}-${item.format ?? "ebook"}`} className="flex items-center justify-between p-4">
                 <span>{item.title}</span>
-                <span className="text-sm text-[#64748b]">{formatPrice(item.price)}</span>
+                <span className="text-sm text-muted">{formatPrice(item.price)}</span>
               </div>
             ))}
       </div>
 
-      <p className="mt-6 text-right font-bold">Total: {formatPrice(order.total)}</p>
+      <p className="mt-6 text-right font-medium">Total: {formatPrice(order.total)}</p>
 
-      <Link href="/account" className="mt-8 inline-block text-sm font-semibold text-[#0ea5e9] hover:underline">
+      <Link href="/account" className="mt-8 inline-block text-sm font-medium text-accent hover:underline">
         View all orders
       </Link>
     </div>

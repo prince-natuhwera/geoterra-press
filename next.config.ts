@@ -24,9 +24,10 @@ const nextConfig: NextConfig = {
               // Next's hydration/RSC inline scripts and JSON-LD blocks need
               // 'unsafe-inline' — a nonce-based policy would need per-request
               // wiring through the proxy, out of scope for this pass.
-              "script-src 'self' 'unsafe-inline'",
+              // React needs eval() in development only (dev call stacks).
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: https://gymkmpfkwdjqbmyssukl.supabase.co",
+              "img-src 'self' data: https://acpvctyzhlvodjghtiyw.supabase.co",
               "font-src 'self' data:",
               // Contact form posts client-side to Web3Forms; everything else
               // (Supabase, PesaPal) is called server-side, not from the browser.
@@ -63,7 +64,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "gymkmpfkwdjqbmyssukl.supabase.co",
+        hostname: "acpvctyzhlvodjghtiyw.supabase.co",
         pathname: "/storage/v1/object/public/covers/**",
       },
     ],

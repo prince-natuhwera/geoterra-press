@@ -14,7 +14,7 @@ export function ResetPasswordForm() {
       )}
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="password">
+        <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="password">
           New password
         </label>
         <input
@@ -28,7 +28,7 @@ export function ResetPasswordForm() {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="confirmPassword">
+        <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="confirmPassword">
           Confirm new password
         </label>
         <input
