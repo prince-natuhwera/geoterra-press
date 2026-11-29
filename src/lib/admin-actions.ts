@@ -8,17 +8,29 @@ import type { Database } from "@/lib/supabase/database.types";
 
 type Supa = SupabaseClient<Database>;
 
-async function uploadFile(supabase: Supa, bucket: string, file: File) {
-  const ext = file.name.split(".").pop() ?? "bin";
-  const path = `${crypto.randomUUID()}.${ext}`;
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  // Wrap in a Blob — passing a raw Buffer/Uint8Array directly has corrupted
-  // uploads on some serverless runtimes. See CLAUDE.md.
-  const { error } = await supabase.storage
-    .from(bucket)
-    .upload(path, new Blob([bytes], { type: file.type }), { contentType: file.type });
-  if (error) throw new Error(`Upload to ${bucket} failed: ${error.message}`);
-  return path;
+// Files are uploaded from the browser straight to storage (see
+// upload-actions.ts); the form only carries the stored path. Accept nothing
+// but the shape prepareUpload() hands out, so a form can't point a book at
+// some other object in the bucket.
+const STORED_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(pdf|jpg|png|webp)$/;
+
+function uploadedPath(formData: FormData, field: string): string | null {
+  const value = String(formData.get(field) ?? "").trim();
+  if (!value) return null;
+  if (!STORED_PATH.test(value)) throw new Error("An uploaded file reference was not valid. Upload it again.");
+  return value;
+}
+
+function coverPathFromUrl(url: string | null | undefined) {
+  return url ? url.split("/").pop() ?? null : null;
+}
+
+// One chapter per line in the admin textarea.
+function parseContents(formData: FormData): string[] {
+  return String(formData.get("contents") ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 }
 
 async function resolveCategoryId(supabase: Supa, formData: FormData): Promise<string | null> {
@@ -51,25 +63,18 @@ export async function createEbook(_prevState: unknown, formData: FormData) {
     return { error: "A valid hardcopy price is required when the hardcopy edition is enabled." };
   }
 
-  const coverFile = formData.get("cover") as File | null;
-  const previewFile = formData.get("preview") as File | null;
-  const fullFile = formData.get("full") as File | null;
-
-  if (!previewFile?.size || !fullFile?.size) {
-    return { error: "Both a preview PDF and the full PDF are required." };
-  }
+  const active = formData.get("active") === "on";
 
   try {
-    const categoryId = await resolveCategoryId(supabase, formData);
-
-    let coverUrl: string | null = null;
-    if (coverFile?.size) {
-      const path = await uploadFile(supabase, "covers", coverFile);
-      coverUrl = supabase.storage.from("covers").getPublicUrl(path).data.publicUrl;
+    const coverPath = uploadedPath(formData, "coverPath");
+    const previewPath = uploadedPath(formData, "previewPath");
+    const fullPath = uploadedPath(formData, "fullPath");
+    if (active && !fullPath) {
+      return { error: "Upload the full PDF before publishing. Untick Published to save it as a draft." };
     }
 
-    const previewPath = await uploadFile(supabase, "previews", previewFile);
-    const fullPath = await uploadFile(supabase, "ebooks-full", fullFile);
+    const categoryId = await resolveCategoryId(supabase, formData);
+    const coverUrl = coverPath ? supabase.storage.from("covers").getPublicUrl(coverPath).data.publicUrl : null;
 
     const { error } = await supabase.from("ebooks").insert({
       title,
@@ -77,11 +82,13 @@ export async function createEbook(_prevState: unknown, formData: FormData) {
       category_id: categoryId,
       short_description: String(formData.get("shortDescription") ?? "").trim() || null,
       long_description: String(formData.get("longDescription") ?? "").trim() || null,
+      subtitle: String(formData.get("subtitle") ?? "").trim() || null,
+      contents: parseContents(formData),
       price,
       cover_url: coverUrl,
       preview_file_path: previewPath,
       full_file_path: fullPath,
-      active: formData.get("active") === "on",
+      active,
       hardcopy_available: hardcopyAvailable,
       hardcopy_price: hardcopyPrice,
     });
@@ -92,7 +99,7 @@ export async function createEbook(_prevState: unknown, formData: FormData) {
 
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/admin/ebooks?saved=created");
 }
 
@@ -112,7 +119,24 @@ export async function updateEbook(_prevState: unknown, formData: FormData) {
     return { error: "A valid hardcopy price is required when the hardcopy edition is enabled." };
   }
 
+  const active = formData.get("active") === "on";
+  let replaced: { bucket: string; path: string }[] = [];
+
   try {
+    const { data: current } = await supabase
+      .from("ebooks")
+      .select("cover_url, preview_file_path, full_file_path")
+      .eq("id", id)
+      .single();
+    if (!current) return { error: "That ebook no longer exists." };
+
+    const coverPath = uploadedPath(formData, "coverPath");
+    const previewPath = uploadedPath(formData, "previewPath");
+    const fullPath = uploadedPath(formData, "fullPath");
+    if (active && !fullPath && !current.full_file_path) {
+      return { error: "Upload the full PDF before publishing. Untick Published to keep it as a draft." };
+    }
+
     const categoryId = await resolveCategoryId(supabase, formData);
 
     const update: Database["public"]["Tables"]["ebooks"]["Update"] = {
@@ -121,47 +145,59 @@ export async function updateEbook(_prevState: unknown, formData: FormData) {
       category_id: categoryId,
       short_description: String(formData.get("shortDescription") ?? "").trim() || null,
       long_description: String(formData.get("longDescription") ?? "").trim() || null,
+      subtitle: String(formData.get("subtitle") ?? "").trim() || null,
+      contents: parseContents(formData),
       price,
-      active: formData.get("active") === "on",
+      active,
       hardcopy_available: hardcopyAvailable,
       hardcopy_price: hardcopyPrice,
     };
 
-    const coverFile = formData.get("cover") as File | null;
-    if (coverFile?.size) {
-      const path = await uploadFile(supabase, "covers", coverFile);
-      update.cover_url = supabase.storage.from("covers").getPublicUrl(path).data.publicUrl;
+    if (coverPath) {
+      update.cover_url = supabase.storage.from("covers").getPublicUrl(coverPath).data.publicUrl;
+      const old = coverPathFromUrl(current.cover_url);
+      if (old) replaced.push({ bucket: "covers", path: old });
     }
-
-    const previewFile = formData.get("preview") as File | null;
-    if (previewFile?.size) {
-      update.preview_file_path = await uploadFile(supabase, "previews", previewFile);
+    if (previewPath) {
+      update.preview_file_path = previewPath;
+      if (current.preview_file_path) replaced.push({ bucket: "previews", path: current.preview_file_path });
     }
-
-    const fullFile = formData.get("full") as File | null;
-    if (fullFile?.size) {
-      update.full_file_path = await uploadFile(supabase, "ebooks-full", fullFile);
+    if (fullPath) {
+      update.full_file_path = fullPath;
+      if (current.full_file_path) replaced.push({ bucket: "ebooks-full", path: current.full_file_path });
     }
 
     const { error } = await supabase.from("ebooks").update(update).eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) {
+      replaced = [];
+      throw new Error(error.message);
+    }
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Failed to update ebook." };
   }
 
+  // The book now points at the new files; the old ones are unreachable.
+  for (const { bucket, path } of replaced) {
+    await supabase.storage.from(bucket).remove([path]);
+  }
+
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   redirect("/admin/ebooks?saved=updated");
 }
 
 export async function toggleEbookActive(id: string, active: boolean) {
   const { supabase } = await requireAdmin();
+  if (active) {
+    const { data: book } = await supabase.from("ebooks").select("full_file_path").eq("id", id).single();
+    if (!book?.full_file_path) return { error: "Upload the full PDF before publishing this book." };
+  }
   const { error } = await supabase.from("ebooks").update({ active }).eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { error: null };
 }
 
@@ -223,7 +259,7 @@ export async function deleteEbook(id: string) {
 
   revalidatePath("/admin/ebooks");
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { error: null };
 }
 

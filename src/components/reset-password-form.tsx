@@ -3,24 +3,26 @@
 import { useActionState } from "react";
 import { updatePassword } from "@/lib/auth-actions";
 import { SubmitButton } from "@/components/submit-button";
+import { Notice } from "@/components/notice";
 
 export function ResetPasswordForm() {
   const [state, formAction] = useActionState(updatePassword, null);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="space-y-5">
       {state?.error && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{state.error}</p>
+        <Notice tone="error">{state.error}</Notice>
       )}
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="password">
+        <label className="field-label" htmlFor="password">
           New password
         </label>
         <input
           id="password"
           name="password"
           type="password"
+          autoComplete="new-password"
           required
           minLength={6}
           className="input-field"
@@ -28,20 +30,21 @@ export function ResetPasswordForm() {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="confirmPassword">
+        <label className="field-label" htmlFor="confirmPassword">
           Confirm new password
         </label>
         <input
           id="confirmPassword"
           name="confirmPassword"
           type="password"
+          autoComplete="new-password"
           required
           minLength={6}
           className="input-field"
         />
       </div>
 
-      <SubmitButton pendingText="Updating…">Update password</SubmitButton>
+      <SubmitButton className="h-12 text-base" pendingText="Updating…">Update password</SubmitButton>
     </form>
   );
 }

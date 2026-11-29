@@ -17,11 +17,11 @@ export function AddCategoryForm() {
   return (
     <form ref={formRef} action={formAction} className="mb-6 flex flex-wrap items-start gap-3">
       <div className="flex-1 min-w-[200px]">
-        <input name="name" placeholder="New category name" required className="input-field" />
+        <input name="name" placeholder="New subject name" required className="input-field" />
         {state?.error && <p className="mt-1.5 text-xs text-red-600">{state.error}</p>}
       </div>
-      <SubmitButton pendingText="Adding…" className="w-auto h-12 px-6">
-        + Add category
+      <SubmitButton pendingText="Adding…" className="h-12 w-auto px-6">
+        Add subject
       </SubmitButton>
     </form>
   );

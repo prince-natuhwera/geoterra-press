@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       intro="How we collect, use, and protect your information when you shop with us."
       toc={toc}
     >
-      <h2 id="what-we-collect" className="font-bold text-[#0f172a]">
+      <h2 id="what-we-collect" className="font-medium text-ink">
         What we collect
       </h2>
       <p>
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
         and support that purchase.
       </p>
 
-      <h2 id="payments" className="font-bold text-[#0f172a]">
+      <h2 id="payments" className="font-medium text-ink">
         Payments
       </h2>
       <p>
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
         mobile money PIN — only the payment status PesaPal reports back to us.
       </p>
 
-      <h2 id="how-we-use" className="font-bold text-[#0f172a]">
+      <h2 id="how-we-use" className="font-medium text-ink">
         How we use your data
       </h2>
       <p>
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
         to respond to support requests. We do not sell your data to third parties.
       </p>
 
-      <h2 id="your-data" className="font-bold text-[#0f172a]">
+      <h2 id="your-data" className="font-medium text-ink">
         Your data
       </h2>
       <p>You can request a copy or deletion of your account data at any time by contacting us.</p>

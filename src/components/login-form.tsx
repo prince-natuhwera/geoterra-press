@@ -3,65 +3,59 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { signIn } from "@/lib/auth-actions";
+import { withNext } from "@/lib/safe-next";
 import { SubmitButton } from "@/components/submit-button";
+import { Notice } from "@/components/notice";
 
 export function LoginForm({
-  signedUp,
-  passwordReset,
-  resetError,
+  next,
+  notice,
 }: {
-  signedUp: boolean;
-  passwordReset?: boolean;
-  resetError?: boolean;
+  next: string | null;
+  notice?: { tone: "ok" | "error" | "info"; text: string } | null;
 }) {
   const [state, formAction] = useActionState(signIn, null);
 
   return (
-    <form action={formAction} className="space-y-4">
-      {signedUp && (
-        <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          Account created. Sign in below.
-        </p>
-      )}
-      {passwordReset && (
-        <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          Password updated. Sign in with your new password.
-        </p>
-      )}
-      {resetError && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
-          That password reset link is invalid or has expired. Request a new one below.
-        </p>
-      )}
-      {state?.error && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{state.error}</p>
-      )}
+    <form action={formAction} className="space-y-5">
+      {next && <input type="hidden" name="next" value={next} />}
+      {notice && !state?.error && <Notice tone={notice.tone}>{notice.text}</Notice>}
+      {state?.error && <Notice tone="error">{state.error}</Notice>}
 
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#334155]" htmlFor="email">
+        <label className="field-label" htmlFor="email">
           Email
         </label>
-        <input id="email" name="email" type="email" required className="input-field" />
+        <input id="email" name="email" type="email" autoComplete="email" required className="input-field" />
       </div>
 
       <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label className="block text-sm font-medium text-[#334155]" htmlFor="password">
+        <div className="flex items-baseline justify-between">
+          <label className="field-label" htmlFor="password">
             Password
           </label>
-          <Link href="/forgot-password" className="text-xs font-medium text-[#0ea5e9] hover:underline">
-            Forgot password?
+          <Link href="/forgot-password" className="link-accent text-[13px]">
+            Forgot it?
           </Link>
         </div>
-        <input id="password" name="password" type="password" required className="input-field" />
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          className="input-field"
+        />
       </div>
 
-      <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
+      <SubmitButton pendingText="Signing in…" className="h-12 text-base">
+        Sign in
+      </SubmitButton>
 
-      <p className="text-center text-sm text-[#64748b]">
-        Don&apos;t have an account?{" "}
-        <Link href="/signup" className="font-medium text-[#0ea5e9] hover:underline">
-          Sign up
+      <p className="border-t border-line pt-5 text-center text-sm text-muted">
+        New here?{" "}
+        <Link href={withNext("/signup", next)} className="link-accent font-medium">
+          Create an account
         </Link>
       </p>
     </form>

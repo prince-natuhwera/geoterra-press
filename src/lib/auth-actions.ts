@@ -2,11 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext, withNext } from "@/lib/safe-next";
 
 export async function signUp(_prevState: unknown, formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const fullName = String(formData.get("fullName") ?? "").trim();
+  const next = safeNext(formData.get("next"));
 
   if (!email || !password) {
     return { error: "Email and password are required." };
@@ -16,27 +18,45 @@ export async function signUp(_prevState: unknown, formData: FormData) {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!;
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName } },
+    options: {
+      data: { full_name: fullName },
+      // Only used when email confirmation is switched on in Supabase: the
+      // link signs them in and carries on to where they were going.
+      emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(next ?? "/account")}`,
+    },
   });
 
   if (error) {
+    if (error.code === "user_already_exists" || error.code === "email_exists") {
+      return { error: "An account already uses that email. Sign in instead." };
+    }
+    if (error.code === "weak_password") {
+      return { error: "Choose a longer password: at least 6 characters." };
+    }
+    if (error.code === "over_email_send_rate_limit" || error.status === 429) {
+      return { error: "Too many sign-ups right now. Wait a minute and try again." };
+    }
     return { error: error.message };
   }
 
-  // Even with email confirmation disabled, signUp leaves an active session on
-  // this request — sign back out so the user lands on /login and signs in
-  // explicitly rather than being silently logged in post-signup.
-  await supabase.auth.signOut();
+  // With email confirmation off, the new account is signed in already, so a
+  // buyer goes straight back to checkout. With it on, there is no session
+  // until they press the link in the email.
+  if (!data.session) {
+    redirect(`${withNext("/login", next)}${next ? "&" : "?"}checkEmail=1`);
+  }
 
-  redirect("/login?signedUp=1");
+  redirect(next ?? "/account");
 }
 
 export async function signIn(_prevState: unknown, formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const next = safeNext(formData.get("next"));
 
   if (!email || !password) {
     return { error: "Email and password are required." };
@@ -46,10 +66,16 @@ export async function signIn(_prevState: unknown, formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    return { error: "Invalid email or password." };
+    if (error.code === "email_not_confirmed") {
+      return { error: "Confirm your email first: open the link we sent you, then sign in." };
+    }
+    if (error.status === 429) {
+      return { error: "Too many attempts. Wait a minute and try again." };
+    }
+    return { error: "That email and password don't match an account." };
   }
 
-  redirect("/account");
+  redirect(next ?? "/account");
 }
 
 export async function signOut() {

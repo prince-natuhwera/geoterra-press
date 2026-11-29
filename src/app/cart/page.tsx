@@ -19,5 +19,5 @@ export default async function CartPage() {
     ownedEbookIds = (entitlements ?? []).map((e) => e.ebook_id);
   }
 
-  return <CartPageClient ownedEbookIds={ownedEbookIds} />;
+  return <CartPageClient ownedEbookIds={ownedEbookIds} signedIn={!!user} />;
 }

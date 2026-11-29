@@ -34,17 +34,17 @@ function useMe() {
   return me;
 }
 
-export function AccountNavLinks() {
+export function AccountNavLinks({ linkClassName = "hover:text-ink" }: { linkClassName?: string }) {
   const me = useMe();
   if (!me?.signedIn) return null;
 
   return (
     <>
-      <Link href="/account" className="hover:text-[#0f172a]">
+      <Link href="/account" className={linkClassName}>
         Account
       </Link>
       {me.isAdmin && (
-        <Link href="/admin" className="hover:text-[#0f172a]">
+        <Link href="/admin" className={linkClassName}>
           Admin
         </Link>
       )}
@@ -56,7 +56,7 @@ export function AuthButton() {
   const me = useMe();
 
   if (!me) {
-    return <span aria-hidden="true" className="h-10 w-24 animate-pulse rounded-full bg-black/5" />;
+    return <span aria-hidden="true" className="h-10 w-24 animate-pulse rounded-full bg-surface" />;
   }
 
   if (me.signedIn) {
@@ -70,7 +70,7 @@ export function AuthButton() {
   }
 
   return (
-    <Link href="/login" className="btn-primary h-10 px-4 text-sm">
+    <Link href="/login" className="btn-secondary h-10 px-4 text-sm">
       Sign in
     </Link>
   );

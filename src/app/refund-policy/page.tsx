@@ -26,12 +26,12 @@ export default function RefundPolicyPage() {
       toc={toc}
     >
       <p>
-        Because every ebook is a digital product delivered instantly and can be sampled for free
-        before purchase, <strong>all sales are final</strong> once the full PDF has been unlocked
+        Because every ebook is a digital product delivered instantly, with its contents described
+        on the book page before purchase, <strong>all sales are final</strong> once the full PDF has been unlocked
         on your account.
       </p>
 
-      <h2 id="exceptions" className="font-bold text-[#0f172a]">
+      <h2 id="exceptions" className="font-medium text-ink">
         Exceptions
       </h2>
       <p>We will issue a refund if:</p>
@@ -45,7 +45,7 @@ export default function RefundPolicyPage() {
         within 7 days of purchase.
       </p>
 
-      <h2 id="hardcopy" className="font-bold text-[#0f172a]">
+      <h2 id="hardcopy" className="font-medium text-ink">
         Printed hardcopy editions
       </h2>
       <p>

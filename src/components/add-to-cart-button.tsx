@@ -11,6 +11,7 @@ export function AddToCartButton({
   coverUrl,
   format = "ebook",
   alreadyOwned,
+  className = "",
 }: {
   ebookId: string;
   title: string;
@@ -18,6 +19,7 @@ export function AddToCartButton({
   coverUrl: string | null;
   format?: CartFormat;
   alreadyOwned?: boolean;
+  className?: string;
 }) {
   const { items, addItem } = useCart();
   const [added, setAdded] = useState(false);
@@ -27,16 +29,19 @@ export function AddToCartButton({
   // never grants a download entitlement, so it's never "already owned".
   if (alreadyOwned && format === "ebook") {
     return (
-      <Link href="/account" className="btn-secondary h-12 px-6">
-        Already purchased — go to your library
+      <Link href="/account" className={`btn-secondary h-12 px-6 ${className}`}>
+        In your library: download it
       </Link>
     );
   }
 
   if (inCart) {
     return (
-      <Link href="/cart" className="btn-secondary h-12 px-6">
-        In cart — view cart
+      <Link href="/cart" className={`btn-primary h-12 px-6 ${className}`}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
+        In your cart: check out
       </Link>
     );
   }
@@ -48,9 +53,9 @@ export function AddToCartButton({
         addItem({ ebookId, format, title, price, coverUrl });
         setAdded(true);
       }}
-      className="btn-primary h-12 px-6"
+      className={`btn-primary h-12 px-6 ${className}`}
     >
-      {format === "hardcopy" ? "Add hardcopy to cart" : "Add to cart"}
+      {format === "hardcopy" ? "Add the printed copy" : "Buy the ebook"}
     </button>
   );
 }

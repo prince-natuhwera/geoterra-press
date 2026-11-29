@@ -2,130 +2,159 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/require-user";
 import { formatPrice } from "@/lib/format";
-import { signDownloadUrl } from "@/lib/downloads";
+import { downloadHref } from "@/lib/downloads";
+import { whatsappUrl } from "@/lib/whatsapp";
+import { signOut } from "@/lib/auth-actions";
+import { BookCover } from "@/components/book-cover";
+import { Notice } from "@/components/notice";
 
-export const metadata: Metadata = { title: "Your account", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Your library", robots: { index: false, follow: false } };
 
-function statusBadgeClass(status: string) {
-  switch (status) {
-    case "completed":
-      return "bg-emerald-50 text-emerald-700";
-    case "pending":
-      return "bg-amber-50 text-amber-700";
-    default:
-      return "bg-red-50 text-red-600";
-  }
-}
+const PAYMENT_CHIP: Record<string, { label: string; cls: string }> = {
+  completed: { label: "Paid", cls: "status-ok" },
+  pending: { label: "Waiting for payment", cls: "status-warn" },
+  failed: { label: "Failed", cls: "status-missing" },
+  expired: { label: "Expired", cls: "status-off" },
+  cancelled: { label: "Cancelled", cls: "status-off" },
+};
 
-export default async function AccountPage() {
-  const { supabase, user } = await requireUser();
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ download?: string }> }) {
+  const { download } = await searchParams;
+  const { supabase, user } = await requireUser("/account");
 
   const [{ data: profile }, { data: entitlements }, { data: orders }] = await Promise.all([
-    supabase.from("profiles").select("full_name, phone").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name").eq("id", user.id).single(),
     supabase
       .from("entitlements")
-      .select("ebook_id, ebooks(title, full_file_path)")
+      .select("ebook_id, created_at, ebooks(title, author, cover_url, categories(name))")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
     supabase
       .from("orders")
-      .select("id, total, payment_status, status, created_at")
+      .select("id, total, payment_status, created_at, items")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
   ]);
 
-  const library = await Promise.all(
-    (entitlements ?? []).map(async (e) => ({
-      ebookId: e.ebook_id,
-      title: e.ebooks?.title ?? "Untitled",
-      url: e.ebooks?.full_file_path ? await signDownloadUrl(e.ebooks.full_file_path) : null,
-    })),
-  );
+  const library = entitlements ?? [];
+  const firstName = profile?.full_name?.split(" ")[0];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-      <h1 className="mb-2 text-3xl font-extrabold">
-        <span className="gradient-text">Account</span>
-      </h1>
-      <p className="mb-10 text-[#64748b]">
-        {profile?.full_name || user.email} · {user.email}
-      </p>
+    <div className="wrap pb-24 pt-10 lg:pt-14">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p className="label">{user.email}</p>
+          <h1 className="display-lg mt-2">{firstName ? `${firstName}'s library` : "Your library"}</h1>
+        </div>
+        <form action={signOut}>
+          <button type="submit" className="btn-secondary h-10 px-5 text-sm">
+            Sign out
+          </button>
+        </form>
+      </div>
 
-      <h2 className="mb-4 text-lg font-bold">Your library</h2>
-      <div className="skylight-card mb-10 divide-y divide-black/5 p-0">
+      {download === "unavailable" && (
+        <Notice tone="error" className="mt-6 max-w-2xl">
+          That download isn&apos;t available right now. Try again in a minute, or{" "}
+          <a className="underline" href={whatsappUrl("Hello GeoTerra Press, a download in my library isn't working.")} target="_blank" rel="noopener noreferrer">
+            message us on WhatsApp
+          </a>
+          .
+        </Notice>
+      )}
+
+      <section className="mt-10" aria-labelledby="library-heading">
+        <h2 id="library-heading" className="sr-only">
+          Your books
+        </h2>
         {library.length > 0 ? (
-          library.map((book) => (
-            <div key={book.ebookId} className="flex items-center justify-between p-4">
-              <span>{book.title}</span>
-              {book.url ? (
-                <a href={book.url} className="btn-primary h-9 px-4 text-sm">
-                  Download PDF
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-5">
+            {library.map((e) => (
+              <li key={e.ebook_id} className="flex flex-col">
+                <Link href={`/book/${e.ebook_id}`} tabIndex={-1} aria-hidden="true">
+                  <BookCover
+                    title={e.ebooks?.title ?? "Untitled"}
+                    author={e.ebooks?.author}
+                    category={e.ebooks?.categories?.name}
+                    coverUrl={e.ebooks?.cover_url}
+                    sizes="(min-width: 1024px) 200px, 45vw"
+                  />
+                </Link>
+                <p className="mt-4 flex-1 font-display text-[1.05rem] leading-snug text-ink">{e.ebooks?.title ?? "Untitled"}</p>
+                <a href={downloadHref(e.ebook_id)} className="btn-primary mt-3 h-10 w-full text-sm">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
+                  </svg>
+                  Download
                 </a>
-              ) : (
-                <span className="text-sm text-[#94a3b8]">Unavailable</span>
-              )}
-            </div>
-          ))
-        ) : (
-          <p className="p-6 text-center text-[#94a3b8]">
-            No purchases yet.{" "}
-            <Link href="/shop" className="font-semibold text-[#0ea5e9] hover:underline">
-              Browse the shop
-            </Link>
-            .
-          </p>
-        )}
-      </div>
-
-      <h2 className="mb-4 text-lg font-bold">Order history</h2>
-      <div className="skylight-card overflow-x-auto p-0">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-black/5 text-left text-[#64748b]">
-              <th className="px-5 py-3">Order</th>
-              <th className="px-5 py-3">Total</th>
-              <th className="px-5 py-3">Payment</th>
-              <th className="px-5 py-3">Placed</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(orders ?? []).map((order) => (
-              <tr key={order.id} className="border-b border-black/5 last:border-0">
-                <td className="px-5 py-3">
-                  <Link
-                    href={`/order/${order.id}`}
-                    className="font-medium text-[#0f172a] hover:text-[#0ea5e9]"
-                  >
-                    {order.id.slice(0, 8)}
-                  </Link>
-                </td>
-                <td className="px-5 py-3">{formatPrice(order.total)}</td>
-                <td className="px-5 py-3">
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${statusBadgeClass(order.payment_status)}`}
-                  >
-                    {order.payment_status}
-                  </span>
-                </td>
-                <td className="px-5 py-3 text-[#64748b]">
-                  {new Date(order.created_at).toLocaleDateString("en-UG", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </td>
-              </tr>
+              </li>
             ))}
-            {(orders ?? []).length === 0 && (
-              <tr>
-                <td colSpan={4} className="px-5 py-8 text-center text-[#94a3b8]">
-                  No orders yet.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+          </ul>
+        ) : (
+          <div className="admin-card flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-display text-[1.35rem] text-ink">No books here yet</p>
+              <p className="mt-1 text-sm text-muted">Books you buy land here, ready to download whenever you need them.</p>
+            </div>
+            <Link href="/shop" className="btn-primary h-11 px-6">
+              Browse the books
+            </Link>
+          </div>
+        )}
+      </section>
+
+      <section className="mt-20" aria-labelledby="orders-heading">
+        <h2 id="orders-heading" className="text-[1.6rem]">
+          Orders
+        </h2>
+        {(orders ?? []).length > 0 ? (
+          <div className="admin-card mt-5 overflow-x-auto">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Books</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Placed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(orders ?? []).map((order) => {
+                  const items = (order.items as { title: string }[] | null) ?? [];
+                  const chip = PAYMENT_CHIP[order.payment_status] ?? PAYMENT_CHIP.cancelled;
+                  return (
+                    <tr key={order.id}>
+                      <td>
+                        <Link href={`/order/${order.id}`} className="link-accent font-medium tabular-nums">
+                          {order.id.slice(0, 8).toUpperCase()}
+                        </Link>
+                      </td>
+                      <td className="max-w-[18rem] truncate text-body">
+                        {items[0]?.title ?? "—"}
+                        {items.length > 1 ? ` and ${items.length - 1} more` : ""}
+                      </td>
+                      <td className="tabular-nums">{formatPrice(order.total)}</td>
+                      <td>
+                        <span className={`status-chip ${chip.cls}`}>{chip.label}</span>
+                      </td>
+                      <td className="whitespace-nowrap text-muted">
+                        {new Date(order.created_at).toLocaleDateString("en-UG", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="mt-3 text-sm text-muted">No orders yet.</p>
+        )}
+      </section>
     </div>
   );
 }

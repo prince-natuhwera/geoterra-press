@@ -24,13 +24,14 @@ const nextConfig: NextConfig = {
               // Next's hydration/RSC inline scripts and JSON-LD blocks need
               // 'unsafe-inline' — a nonce-based policy would need per-request
               // wiring through the proxy, out of scope for this pass.
-              "script-src 'self' 'unsafe-inline'",
+              // React needs eval() in development only (dev call stacks).
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: https://gymkmpfkwdjqbmyssukl.supabase.co",
+              "img-src 'self' data: https://acpvctyzhlvodjghtiyw.supabase.co",
               "font-src 'self' data:",
-              // Contact form posts client-side to Web3Forms; everything else
-              // (Supabase, PesaPal) is called server-side, not from the browser.
-              "connect-src 'self' https://api.web3forms.com",
+              // The admin uploads book files from the browser straight to
+              // Supabase Storage (signed upload URLs); PesaPal stays server-side.
+              "connect-src 'self' https://acpvctyzhlvodjghtiyw.supabase.co",
               "form-action 'self'",
               "frame-ancestors 'self'",
               "base-uri 'self'",
@@ -54,16 +55,16 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      // Default is 1MB — a cover image + preview PDF + full ebook PDF in one
-      // admin form submission routinely exceeds that.
-      bodySizeLimit: "50mb",
+      // Book files no longer pass through server actions (they upload from
+      // the browser to storage), so form posts are small text.
+      bodySizeLimit: "2mb",
     },
   },
   images: {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "gymkmpfkwdjqbmyssukl.supabase.co",
+        hostname: "acpvctyzhlvodjghtiyw.supabase.co",
         pathname: "/storage/v1/object/public/covers/**",
       },
     ],

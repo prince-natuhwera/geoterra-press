@@ -2,11 +2,12 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/format";
+import { BookCover } from "@/components/book-cover";
+import { BuySteps } from "@/components/buy-steps";
 
-export function CartPageClient({ ownedEbookIds }: { ownedEbookIds: string[] }) {
+export function CartPageClient({ ownedEbookIds, signedIn }: { ownedEbookIds: string[]; signedIn: boolean }) {
   const { items, removeItem, total } = useCart();
 
   useEffect(() => {
@@ -22,83 +23,116 @@ export function CartPageClient({ ownedEbookIds }: { ownedEbookIds: string[] }) {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <div
-          className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full"
-          style={{ background: "linear-gradient(135deg, rgba(34,211,238,0.15), rgba(139,92,246,0.15))" }}
-        >
+      <div className="wrap flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
+        <span className="grid h-16 w-16 place-items-center rounded-full bg-surface text-muted">
           <CartOutlineIcon />
-        </div>
-        <h1 className="text-2xl font-extrabold">Your cart is empty</h1>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-[#64748b]">
-          Browse the catalog and add a title — every book has a free sample you can read first.
+        </span>
+        <h1 className="display-lg mt-6">Your cart is empty</h1>
+        <p className="mx-auto mt-3 max-w-sm text-muted">
+          Pick a book from the shop. Each book page lists its chapters, so you know what you are getting.
         </p>
-        <Link href="/shop" className="btn-primary mt-6 inline-flex h-12 px-6">
-          Browse the shop
+        <Link href="/shop" className="btn-primary mt-8 h-12 px-7">
+          Browse the books
         </Link>
       </div>
     );
   }
 
-  return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="mb-8 text-3xl font-extrabold">
-        Your <span className="gradient-text">cart</span>
-      </h1>
+  const hasHardcopy = items.some((i) => i.format === "hardcopy");
 
-      <div className="skylight-card divide-y divide-black/5 p-0">
-        {items.map((item) => (
-          <div key={`${item.ebookId}-${item.format}`} className="flex items-center gap-4 p-4">
-            <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-              {item.coverUrl && (
-                <Image src={item.coverUrl} alt={item.title} fill sizes="48px" className="object-cover" />
-              )}
-            </div>
-            <div className="flex-1">
-              <p className="font-semibold">
-                {item.title}
-                {item.format === "hardcopy" && (
-                  <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-[#64748b]">
-                    Hardcopy
-                  </span>
-                )}
-              </p>
-              <p className="text-sm text-[#64748b]">{formatPrice(item.price)}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => removeItem(item.ebookId, item.format)}
-              aria-label={`Remove ${item.title} from cart`}
-              title="Remove"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-red-500 transition hover:bg-red-50 hover:text-red-600"
-            >
-              <TrashIcon />
-            </button>
-          </div>
-        ))}
+  return (
+    <div className="wrap pb-24 pt-10 lg:pt-14">
+      <BuySteps current={0} />
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="display-lg">Your cart</h1>
+        <Link href="/shop" className="link text-sm text-muted">
+          Keep browsing
+        </Link>
       </div>
 
-      <div className="mt-6 flex items-center justify-between">
-        <p className="text-lg font-bold">Total: {formatPrice(total)}</p>
-        <Link href="/checkout" className="btn-primary h-12 px-6">
-          Checkout
-        </Link>
+      <div className="mt-8 grid gap-6 lg:grid-cols-12">
+        <ul className="admin-card self-start overflow-hidden lg:col-span-8" aria-label="Books in your cart">
+          {items.map((item) => (
+            <li key={`${item.ebookId}-${item.format}`} className="line-item">
+              <Link href={`/book/${item.ebookId}`} className="line-thumb" tabIndex={-1} aria-hidden="true">
+                <BookCover title={item.title} coverUrl={item.coverUrl} sizes="52px" />
+              </Link>
+              <div className="min-w-0 flex-1">
+                <Link href={`/book/${item.ebookId}`} className="font-display text-[1.15rem] leading-snug text-ink">
+                  <span className="link">{item.title}</span>
+                </Link>
+                <p className="mt-1 text-sm text-muted">
+                  {item.format === "hardcopy" ? "Printed copy, posted to you" : "PDF ebook, instant download"}
+                </p>
+                <p className="mt-1.5 font-medium tabular-nums text-ink sm:hidden">{formatPrice(item.price)}</p>
+              </div>
+              <p className="hidden shrink-0 font-medium tabular-nums text-ink sm:block">{formatPrice(item.price)}</p>
+              <button
+                type="button"
+                onClick={() => removeItem(item.ebookId, item.format)}
+                aria-label={`Remove ${item.title} from your cart`}
+                title="Remove"
+                className="remove-btn"
+              >
+                <CloseIcon />
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <aside className="lg:col-span-4">
+          <div className="admin-card p-6 lg:sticky lg:top-24">
+            <dl className="space-y-2 text-sm">
+              <div className="flex justify-between text-muted">
+                <dt>
+                  {items.length} {items.length === 1 ? "item" : "items"}
+                </dt>
+                <dd className="tabular-nums">{formatPrice(total)}</dd>
+              </div>
+              {hasHardcopy && (
+                <div className="flex justify-between text-muted">
+                  <dt>Postage</dt>
+                  <dd>Arranged after payment</dd>
+                </div>
+              )}
+              <div className="flex items-baseline justify-between border-t border-line pt-3">
+                <dt className="font-medium text-ink">Total</dt>
+                <dd className="font-display text-[1.75rem] leading-none tabular-nums text-ink">{formatPrice(total)}</dd>
+              </div>
+            </dl>
+            <Link href="/checkout" className="btn-primary mt-6 h-12 w-full text-base">
+              {signedIn ? "Go to checkout" : "Sign in and check out"}
+            </Link>
+            <p className="mt-4 text-[13px] leading-relaxed text-muted">
+              {signedIn
+                ? "You pay on PesaPal's secure page with mobile money or card."
+                : "Your books are kept in your account, so you sign in or create one first. Your cart is saved."}
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Ways to pay">
+              {["MTN MoMo", "Airtel Money", "Visa", "Mastercard"].map((m) => (
+                <li key={m} className="rounded-full border border-line px-2.5 py-1 text-[12px] text-muted">
+                  {m}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
       </div>
     </div>
   );
 }
 
-function TrashIcon() {
+function CloseIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6h16Z" />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" />
     </svg>
   );
 }
 
 function CartOutlineIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="9" cy="21" r="1" />
       <circle cx="19" cy="21" r="1" />
       <path d="M2.5 3h2l2.4 12.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6" />

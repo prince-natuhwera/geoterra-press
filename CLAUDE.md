@@ -22,7 +22,8 @@ full PDF. No physical goods, no multi-vendor marketplace.
 | Delivery | Instant digital delivery | A signed, time-limited download URL is issued the moment payment clears (inside the IPN handler) |
 | Preview mechanism | Separate preview/sample PDF per ebook, uploaded by admin, served from a **public** bucket | Simpler MVP than page-splitting a PDF programmatically |
 | Full ebook file | Served from a **private** bucket, only via a short-lived signed URL issued after a verified purchase | Never public — this is the thing being sold |
-| Design system | Reuse `DESIGN.md` ("Skylight UI") already in this repo | Light theme, cyan/violet accents, frosted-glass cards |
+| Design system | **"Editorial press" redesign** (chosen 2026-11-28, replaces "Skylight UI") — serif display type, warm paper tones, ink + one earth accent, topographic linework, books shown as physical objects | Prince felt Skylight UI (gradient text, frosted glass, orbs, dot grid) read as AI-generated. `DESIGN.md` now documents the new system (tokens in `src/app/globals.css`) |
+| Supabase project | `geoterra-press` (`acpvctyzhlvodjghtiyw`, eu-central-1, org GRIDATLAS) | Created 2026-11-28; old project `gymkmpfkwdjqbmyssukl` no longer exists. Migrations 0001–0005 applied; catalogue seeded from the manuscripts (`supabase-seed/0001_catalogue.sql`, prices provisional) |
 | Brand name | "GeoTerra Press" — tagline "Practical Ebooks for the Geospatial Mind" | Rebranded from "Digital Era Books" on 2026-08-04, then recapitalized from "Geoterra Press" to "GeoTerra Press" the same day, both at Prince's explicit request; meta description: "GeoTerra Press offers ebooks on GIS, geospatial workflows, and practical learning guides for professionals and curious minds alike." |
 
 ## Compliance framing (Section 12)
@@ -87,7 +88,11 @@ directly.
 - Admin is a role flag (`profiles.role = 'admin'`), not a separate login
   system.
 - `PESAPAL_ENV` defaults to `sandbox`; never flip to `live` without an
-  explicit, separate go-ahead.
+  explicit, separate go-ahead. **Prince gave that go-ahead on 2026-11-29:**
+  Vercel Production is now `PESAPAL_ENV=live`, with the live IPN
+  `https://geoterrapress.com/api/pesapal/ipn` registered on the live PesaPal
+  account and its id in `PESAPAL_IPN_ID`. Local `.env.local` stays on
+  `sandbox` so development never charges real money.
 - Every admin mutating action re-verifies `role = 'admin'` server-side,
   not just hides the button.
 - Every button triggering a server action needs visible pending-state

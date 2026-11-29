@@ -29,7 +29,7 @@ export default function TermsPage() {
       intro="By creating an account and purchasing on GeoTerra Press, you agree to the terms below."
       toc={toc}
     >
-      <h2 id="what-youre-buying" className="font-bold text-[#0f172a]">
+      <h2 id="what-youre-buying" className="font-medium text-ink">
         1. What you&apos;re buying
       </h2>
       <p>
@@ -43,7 +43,7 @@ export default function TermsPage() {
         download access. If you want both formats, add both to your order.
       </p>
 
-      <h2 id="accounts" className="font-bold text-[#0f172a]">
+      <h2 id="accounts" className="font-medium text-ink">
         2. Accounts
       </h2>
       <p>
@@ -51,7 +51,7 @@ export default function TermsPage() {
         responsible for keeping your login credentials secure.
       </p>
 
-      <h2 id="content" className="font-bold text-[#0f172a]">
+      <h2 id="content" className="font-medium text-ink">
         3. Content
       </h2>
       <p>
@@ -59,7 +59,7 @@ export default function TermsPage() {
         discussed) are informational only and not a guarantee of results.
       </p>
 
-      <h2 id="payments" className="font-bold text-[#0f172a]">
+      <h2 id="payments" className="font-medium text-ink">
         4. Payments
       </h2>
       <p>
@@ -67,7 +67,7 @@ export default function TermsPage() {
         credentials.
       </p>
 
-      <h2 id="shipping" className="font-bold text-[#0f172a]">
+      <h2 id="shipping" className="font-medium text-ink">
         5. Shipping of hardcopy editions
       </h2>
       <p>
@@ -78,7 +78,7 @@ export default function TermsPage() {
         confirming payment.
       </p>
 
-      <h2 id="changes" className="font-bold text-[#0f172a]">
+      <h2 id="changes" className="font-medium text-ink">
         6. Changes
       </h2>
       <p>These terms may be updated from time to time; continued use means you accept the changes.</p>

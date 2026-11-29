@@ -47,7 +47,7 @@ export async function checkout(_prevState: unknown, formData: FormData) {
   const ebookIds = [...new Set(cartItems.map((i) => i.ebookId))];
   const { data: ebooks } = await supabase
     .from("ebooks")
-    .select("id, title, price, hardcopy_available, hardcopy_price")
+    .select("id, title, price, hardcopy_available, hardcopy_price, full_file_path")
     .in("id", ebookIds)
     .eq("active", true);
 
@@ -73,6 +73,8 @@ export async function checkout(_prevState: unknown, formData: FormData) {
 
     if (format === "ebook") {
       if (ownedIds.has(ebook.id)) continue;
+      // Never take payment for a download that does not exist yet.
+      if (!ebook.full_file_path) continue;
       items.push({ ebookId: ebook.id, format, title: ebook.title, price: ebook.price });
     } else {
       if (!ebook.hardcopy_available || ebook.hardcopy_price == null) continue;
@@ -81,7 +83,10 @@ export async function checkout(_prevState: unknown, formData: FormData) {
   }
 
   if (items.length === 0) {
-    return { error: "You already own every item in your cart — check your account library." };
+    return {
+      error:
+        "Nothing in your cart can be bought right now: you already own it, or the book is not available for download yet.",
+    };
   }
 
   const hasHardcopy = items.some((i) => i.format === "hardcopy");

@@ -37,7 +37,7 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
               router.refresh();
             })
           }
-          className="btn-secondary h-9 px-3 text-xs"
+          className="btn-secondary h-9 px-4 text-[13px]"
         >
           {isPending ? "Saving…" : "Save"}
         </button>
@@ -48,7 +48,7 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
             setError(null);
             setEditing(false);
           }}
-          className="btn-secondary h-9 px-3 text-xs"
+          className="btn-secondary h-9 px-4 text-[13px]"
         >
           Cancel
         </button>
@@ -58,13 +58,13 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
 
   return (
     <div className="flex items-center justify-end gap-2">
-      <button type="button" onClick={() => setEditing(true)} className="btn-secondary h-9 px-3 text-xs">
+      <button type="button" onClick={() => setEditing(true)} className="btn-secondary h-9 px-4 text-[13px]">
         Rename
       </button>
 
       {confirming ? (
         <>
-          <span className="text-xs text-[#64748b]">Delete permanently?</span>
+          <span className="text-xs text-muted">Delete permanently?</span>
           <button
             type="button"
             disabled={isPending}
@@ -74,14 +74,14 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
                 router.refresh();
               })
             }
-            className="h-9 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+            className="h-9 rounded-full bg-[#a3361f] px-4 text-[13px] font-medium text-white hover:bg-[#87301b] disabled:opacity-60"
           >
             {isPending ? "Deleting…" : "Yes, delete"}
           </button>
           <button
             type="button"
             onClick={() => setConfirming(false)}
-            className="btn-secondary h-9 px-3 text-xs"
+            className="btn-secondary h-9 px-4 text-[13px]"
           >
             Cancel
           </button>
@@ -90,7 +90,7 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="h-9 rounded-lg px-3 text-xs font-semibold text-red-600 hover:bg-red-50"
+          className="h-9 rounded-full px-3 text-[13px] font-medium text-[#a3361f] hover:bg-[#f7e4dc]"
         >
           Delete
         </button>
