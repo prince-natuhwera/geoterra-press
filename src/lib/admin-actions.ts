@@ -25,6 +25,15 @@ function coverPathFromUrl(url: string | null | undefined) {
   return url ? url.split("/").pop() ?? null : null;
 }
 
+// A price from the form: a finite, non-negative number. Number("") is 0, so an
+// empty or missing field must be rejected before converting, or it saves free.
+function parsePrice(value: FormDataEntryValue | null): number | null {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
 // One chapter per line in the admin textarea.
 function parseContents(formData: FormData): string[] {
   return String(formData.get("contents") ?? "")
@@ -52,14 +61,14 @@ export async function createEbook(_prevState: unknown, formData: FormData) {
   const { supabase } = await requireAdmin();
 
   const title = String(formData.get("title") ?? "").trim();
-  const price = Number(formData.get("price"));
-  if (!title || Number.isNaN(price) || price < 0) {
+  const price = parsePrice(formData.get("price"));
+  if (!title || price == null) {
     return { error: "Title and a valid price are required." };
   }
 
   const hardcopyAvailable = formData.get("hardcopyAvailable") === "on";
-  const hardcopyPrice = hardcopyAvailable ? Number(formData.get("hardcopyPrice")) : null;
-  if (hardcopyAvailable && (Number.isNaN(hardcopyPrice) || (hardcopyPrice ?? -1) < 0)) {
+  const hardcopyPrice = hardcopyAvailable ? parsePrice(formData.get("hardcopyPrice")) : null;
+  if (hardcopyAvailable && hardcopyPrice == null) {
     return { error: "A valid hardcopy price is required when the hardcopy edition is enabled." };
   }
 
@@ -108,14 +117,14 @@ export async function updateEbook(_prevState: unknown, formData: FormData) {
 
   const id = String(formData.get("id") ?? "");
   const title = String(formData.get("title") ?? "").trim();
-  const price = Number(formData.get("price"));
-  if (!id || !title || Number.isNaN(price) || price < 0) {
+  const price = parsePrice(formData.get("price"));
+  if (!id || !title || price == null) {
     return { error: "Title and a valid price are required." };
   }
 
   const hardcopyAvailable = formData.get("hardcopyAvailable") === "on";
-  const hardcopyPrice = hardcopyAvailable ? Number(formData.get("hardcopyPrice")) : null;
-  if (hardcopyAvailable && (Number.isNaN(hardcopyPrice) || (hardcopyPrice ?? -1) < 0)) {
+  const hardcopyPrice = hardcopyAvailable ? parsePrice(formData.get("hardcopyPrice")) : null;
+  if (hardcopyAvailable && hardcopyPrice == null) {
     return { error: "A valid hardcopy price is required when the hardcopy edition is enabled." };
   }
 

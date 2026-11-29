@@ -34,7 +34,18 @@ export async function checkout(_prevState: unknown, formData: FormData) {
   } catch {
     return { error: "Your cart data is invalid. Please go back to the cart and try again." };
   }
-  if (!Array.isArray(cartItems) || cartItems.length === 0) {
+  if (!Array.isArray(cartItems)) cartItems = [];
+  // Drop malformed entries and repeats of the same book and format, so a
+  // tampered cart can neither crash checkout nor charge one line twice.
+  const seen = new Set<string>();
+  cartItems = cartItems.filter((i) => {
+    if (!i || typeof i !== "object" || typeof i.ebookId !== "string") return false;
+    const key = `${i.ebookId}:${i.format === "hardcopy" ? "hardcopy" : "ebook"}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  if (cartItems.length === 0) {
     return { error: "Your cart is empty." };
   }
 
