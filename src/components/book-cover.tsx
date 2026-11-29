@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { contourPaths } from "@/lib/contours";
 
 type Palette = { bg: string; ink: string; line: string; muted: string };
 
@@ -63,7 +62,8 @@ export function BookCover({
   }
 
   const p = paletteFor(category, title);
-  const paths = contourPaths(title, { width: 200, height: 300, rings: 12 });
+  // The linework is a cached SVG file, not inline paths: see app/art/contours.svg.
+  const art = `/art/contours.svg?t=${encodeURIComponent(title)}&c=${p.line.slice(1)}`;
 
   return (
     <div
@@ -72,18 +72,16 @@ export function BookCover({
       role="img"
       aria-label={`Cover of ${title}${author ? ` by ${author}` : ""}`}
     >
-      <svg
-        viewBox="0 0 200 300"
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 h-full w-full"
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small cached SVG; next/image adds nothing here */}
+      <img
+        src={art}
+        alt=""
         aria-hidden="true"
-      >
-        <g fill="none" stroke={p.line} strokeWidth="0.7" opacity="0.42">
-          {paths.map((d, i) => (
-            <path key={i} d={d} />
-          ))}
-        </g>
-      </svg>
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ opacity: 0.42 }}
+      />
 
       <div
         className="relative z-[1] flex h-full flex-col justify-between"

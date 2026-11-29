@@ -75,21 +75,31 @@ export default async function BookDetailPage({
     : null;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const pageUrl = `${siteUrl}/book/${ebook.id}`;
+  // Book + Product: Google reads the Book details and can show the price and
+  // availability as a product snippet in search results.
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Book",
+    "@type": ["Book", "Product"],
     name: ebook.title,
+    ...(ebook.subtitle && { alternativeHeadline: ebook.subtitle }),
     ...(ebook.author && { author: { "@type": "Person", name: ebook.author } }),
     ...(ebook.short_description && { description: ebook.short_description }),
-    ...(ebook.cover_url && { image: ebook.cover_url }),
-    url: `${siteUrl}/book/${ebook.id}`,
+    // The uploaded cover, else the generated share image (always a real image).
+    image: ebook.cover_url ?? `${pageUrl}/opengraph-image`,
+    url: pageUrl,
+    inLanguage: "en",
     bookFormat: "https://schema.org/EBook",
+    ...(ebook.categories?.name && { genre: ebook.categories.name, category: ebook.categories.name }),
+    publisher: { "@type": "Organization", name: "GeoTerra Press", url: siteUrl },
+    brand: { "@type": "Brand", name: "GeoTerra Press" },
     offers: {
       "@type": "Offer",
       price: ebook.price,
       priceCurrency: "UGX",
       availability: ebook.full_file_path ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
-      url: `${siteUrl}/book/${ebook.id}`,
+      url: pageUrl,
+      seller: { "@type": "Organization", name: "GeoTerra Press" },
     },
   };
 

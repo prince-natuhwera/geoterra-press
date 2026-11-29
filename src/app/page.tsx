@@ -11,7 +11,16 @@ import { contourPaths } from "@/lib/contours";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { PointerSection, CountUp } from "@/components/motion";
 
-const HERO_TERRAIN = contourPaths("GeoTerra Press hero terrain", { width: 800, height: 640, rings: 18, cx: 0.55, cy: 0.45 });
+const HERO_TERRAIN = contourPaths("GeoTerra Press hero terrain", {
+  width: 800,
+  height: 640,
+  rings: 18,
+  cx: 0.55,
+  cy: 0.45,
+  // Inline in the page (it animates), so kept light: 32 curve points per ring, whole pixels.
+  steps: 32,
+  precision: 0,
+});
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -102,8 +111,8 @@ export default async function Home() {
             </h1>
             <p className="lead enter mt-6 max-w-[34rem]" style={{ ["--d" as string]: "160ms" }}>
               Practical guides by Prince Natuhwera, from your first map to drone surveys and land
-              administration. Read a free sample, pay with mobile money or card, and download the
-              PDF straight away.
+              administration. {anySample ? "Read a free sample, pay" : "Pay"} with mobile money or card, and
+              download the PDF straight away.
             </p>
             <div className="enter mt-9 flex flex-wrap gap-3" style={{ ["--d" as string]: "240ms" }}>
               <Link href="/shop" className="btn-primary h-12 px-6 text-base">

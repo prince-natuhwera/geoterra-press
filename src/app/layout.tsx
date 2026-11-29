@@ -28,21 +28,22 @@ const siteDescription =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "GeoTerra Press",
+    // The home page's title: brand plus what it sells, which is what people search for.
+    default: "GeoTerra Press | Practical GIS and Geospatial Ebooks",
     template: "%s — GeoTerra Press",
   },
   description: siteDescription,
   openGraph: {
     type: "website",
     siteName: "GeoTerra Press",
-    title: "GeoTerra Press",
+    title: "GeoTerra Press | Practical GIS and Geospatial Ebooks",
     description: siteDescription,
     url: siteUrl,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "GeoTerra Press",
+    title: "GeoTerra Press | Practical GIS and Geospatial Ebooks",
     description: siteDescription,
   },
   verification: {
@@ -66,11 +67,8 @@ const websiteJsonLd = {
   "@type": "WebSite",
   name: "GeoTerra Press",
   url: siteUrl,
-  potentialAction: {
-    "@type": "SearchAction",
-    target: `${siteUrl}/shop?q={search_term_string}`,
-    "query-input": "required name=search_term_string",
-  },
+  inLanguage: "en",
+  publisher: { "@type": "Organization", name: "GeoTerra Press", url: siteUrl },
 };
 
 export default function RootLayout({

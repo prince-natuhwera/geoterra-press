@@ -28,6 +28,10 @@ export type ContourOptions = {
   /** 0..1 position of the summit */
   cx?: number;
   cy?: number;
+  /** points per ring (smoothed by curves, so fewer still looks round) */
+  steps?: number;
+  /** decimal places in the path data */
+  precision?: number;
 };
 
 /**
@@ -36,7 +40,7 @@ export type ContourOptions = {
  * than a target.
  */
 export function contourPaths(seedText: string, opts: ContourOptions): string[] {
-  const { width, height, rings = 11 } = opts;
+  const { width, height, rings = 11, steps = 72, precision = 1 } = opts;
   const rand = rng(hash(seedText));
 
   const peaks = [
@@ -67,7 +71,6 @@ export function contourPaths(seedText: string, opts: ContourOptions): string[] {
 
     for (let r = 1; r <= peak.rings; r++) {
       const radius = (r / peak.rings) * maxR;
-      const steps = 72;
       const pts: [number, number][] = [];
       for (let i = 0; i < steps; i++) {
         const a = (i / steps) * Math.PI * 2;
@@ -81,16 +84,16 @@ export function contourPaths(seedText: string, opts: ContourOptions): string[] {
           peak.y + Math.sin(a) * radius * wobble,
         ]);
       }
-      paths.push(smoothClosedPath(pts));
+      paths.push(smoothClosedPath(pts, precision));
     }
   }
   return paths;
 }
 
 // Catmull-Rom through the points, as cubic Béziers.
-function smoothClosedPath(pts: [number, number][]): string {
+function smoothClosedPath(pts: [number, number][], precision: number): string {
   const n = pts.length;
-  const f = (v: number) => v.toFixed(1);
+  const f = (v: number) => v.toFixed(precision);
   let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
   for (let i = 0; i < n; i++) {
     const p0 = pts[(i - 1 + n) % n];
