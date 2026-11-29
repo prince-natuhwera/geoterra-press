@@ -58,6 +58,7 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
 
   return (
     <div className="flex items-center justify-end gap-2">
+      {error && <span className="text-xs text-[#a3361f]">{error}</span>}
       <button type="button" onClick={() => setEditing(true)} className="btn-secondary h-9 px-4 text-[13px]">
         Rename
       </button>
@@ -70,7 +71,12 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
             disabled={isPending}
             onClick={() =>
               startTransition(async () => {
-                await deleteCategory(id);
+                const result = await deleteCategory(id);
+                if (result?.error) {
+                  setError(result.error);
+                  setConfirming(false);
+                  return;
+                }
                 router.refresh();
               })
             }

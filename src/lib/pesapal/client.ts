@@ -22,7 +22,7 @@ function config() {
 }
 
 // Bearer token expires in ~5 minutes — fetch a fresh one per operation rather than caching.
-export async function getToken(): Promise<string> {
+async function getToken(): Promise<string> {
   const { baseUrl, consumerKey, consumerSecret } = config();
   const res = await fetch(`${baseUrl}/api/Auth/RequestToken`, {
     method: "POST",
@@ -32,24 +32,6 @@ export async function getToken(): Promise<string> {
   const data = await res.json();
   if (!data.token) throw new Error(`PesaPal auth failed: ${JSON.stringify(data)}`);
   return data.token as string;
-}
-
-// Run once per environment (see the deploy step); store the returned ipn_id as PESAPAL_IPN_ID.
-export async function registerIpn(url: string): Promise<{ ipn_id: string }> {
-  const { baseUrl } = config();
-  const token = await getToken();
-  const res = await fetch(`${baseUrl}/api/URLSetup/RegisterIPN`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ url, ipn_notification_type: "POST" }),
-  });
-  const data = await res.json();
-  if (!data.ipn_id) throw new Error(`RegisterIPN failed: ${JSON.stringify(data)}`);
-  return data;
 }
 
 export async function submitOrder(params: {

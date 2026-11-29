@@ -70,7 +70,8 @@ export default async function OrderPage({
 
   return (
     <div className="wrap pb-24 pt-10 lg:pt-14">
-      {justPaid === "1" && (
+      {/* Only once the money is in: a failed or cancelled payment keeps the cart. */}
+      {justPaid === "1" && paid && (
         <ClearCartOnce items={items.map((item) => ({ ebookId: item.ebookId, format: item.format ?? "ebook" }))} />
       )}
 

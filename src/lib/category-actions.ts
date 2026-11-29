@@ -19,7 +19,6 @@ export async function createCategory(_prevState: unknown, formData: FormData) {
   revalidatePath("/admin/categories");
   revalidatePath("/shop");
   revalidatePath("/", "layout");
-  revalidatePath("/");
   return { error: null };
 }
 
@@ -37,7 +36,6 @@ export async function renameCategory(id: string, name: string) {
   revalidatePath("/admin/categories");
   revalidatePath("/shop");
   revalidatePath("/", "layout");
-  revalidatePath("/");
   return { error: null };
 }
 
@@ -45,9 +43,10 @@ export async function renameCategory(id: string, name: string) {
 // (on delete set null, see supabase-migrations/0001_init.sql) — never blocked.
 export async function deleteCategory(id: string) {
   const { supabase } = await requireAdmin();
-  await supabase.from("categories").delete().eq("id", id);
+  const { error } = await supabase.from("categories").delete().eq("id", id);
+  if (error) return { error: `Could not delete: ${error.message}` };
   revalidatePath("/admin/categories");
   revalidatePath("/shop");
   revalidatePath("/", "layout");
-  revalidatePath("/");
+  return { error: null };
 }

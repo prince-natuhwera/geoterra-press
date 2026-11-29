@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useCart, type CartFormat } from "@/lib/cart-context";
 
@@ -22,8 +21,7 @@ export function AddToCartButton({
   className?: string;
 }) {
   const { items, addItem } = useCart();
-  const [added, setAdded] = useState(false);
-  const inCart = added || items.some((i) => i.ebookId === ebookId && i.format === format);
+  const inCart = items.some((i) => i.ebookId === ebookId && i.format === format);
 
   // "Already owned" only makes sense for the ebook — a hardcopy purchase
   // never grants a download entitlement, so it's never "already owned".
@@ -51,7 +49,6 @@ export function AddToCartButton({
       type="button"
       onClick={() => {
         addItem({ ebookId, format, title, price, coverUrl });
-        setAdded(true);
       }}
       className={`btn-primary h-12 px-6 ${className}`}
     >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { prepareUpload, type UploadKind } from "@/lib/upload-actions";
 
 type State =
@@ -8,6 +8,18 @@ type State =
   | { status: "uploading"; name: string; progress: number }
   | { status: "done"; name: string; size: number; previewUrl?: string }
   | { status: "error"; message: string };
+
+// Some systems report no type for a file; fall back to its extension.
+const TYPE_BY_EXT: Record<string, string> = {
+  pdf: "application/pdf",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
+function fileType(file: File) {
+  return file.type || TYPE_BY_EXT[file.name.split(".").pop()?.toLowerCase() ?? ""] || "";
+}
 
 function formatSize(bytes: number) {
   return bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -49,12 +61,21 @@ export function FileDrop({
   const [path, setPath] = useState("");
   const [dragging, setDragging] = useState(false);
 
+  // Free the in-memory cover preview when it is replaced or the form closes.
+  const previewUrl = state.status === "done" ? state.previewUrl : undefined;
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
   async function upload(file: File) {
     setPath("");
     setState({ status: "uploading", name: file.name, progress: 0 });
     onBusyChange?.(true);
     try {
-      const ticket = await prepareUpload(kind, file.type, file.size);
+      const type = fileType(file);
+      const ticket = await prepareUpload(kind, type, file.size);
       if (ticket.error || !ticket.signedUrl || !ticket.path) throw new Error(ticket.error ?? "Upload failed.");
 
       await new Promise<void>((resolve, reject) => {
@@ -71,7 +92,7 @@ export function FileDrop({
         xhr.onerror = () => reject(new Error("The connection dropped during the upload."));
         const body = new FormData();
         body.append("cacheControl", "3600");
-        body.append("", file);
+        body.append("", type && type !== file.type ? new File([file], file.name, { type }) : file);
         xhr.send(body);
       });
 

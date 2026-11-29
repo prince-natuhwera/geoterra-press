@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 export type CartFormat = "ebook" | "hardcopy";
 
@@ -87,6 +87,57 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       {children}
     </CartContext.Provider>
   );
+}
+
+type LiveBook = { id: string; title: string; coverUrl: string | null; ebookPrice: number | null; hardcopyPrice: number | null };
+export type CartSync = { repriced: string[]; removed: string[] };
+
+/**
+ * Brings the cart in line with the shop: current prices, titles and covers,
+ * and drops lines that can no longer be bought (hidden, no PDF yet, printed
+ * copy withdrawn). Checkout charges the live price regardless; this makes
+ * sure the buyer sees that same price first. Runs once per mount.
+ */
+export function useSyncCartWithShop(): CartSync {
+  const [result, setResult] = useState<CartSync>({ repriced: [], removed: [] });
+
+  useEffect(() => {
+    const current = parseCart(getSnapshot());
+    if (current.length === 0) return; // nothing to check
+    let active = true;
+    const ids = [...new Set(current.map((i) => i.ebookId))].join(",");
+    fetch(`/api/cart-prices?ids=${ids}`, { cache: "no-store" })
+      .then((res) => res.json() as Promise<{ books: LiveBook[] }>)
+      .then(({ books }) => {
+        if (!active) return;
+        const byId = new Map(books.map((b) => [b.id, b]));
+        const repriced: string[] = [];
+        const removed: string[] = [];
+        const next: CartItem[] = [];
+        // Re-read: the cart may have changed while the request was in flight.
+        for (const item of parseCart(getSnapshot())) {
+          const book = byId.get(item.ebookId);
+          const price = book ? (item.format === "hardcopy" ? book.hardcopyPrice : book.ebookPrice) : null;
+          if (!book || price == null) {
+            removed.push(item.title);
+            continue;
+          }
+          if (price !== item.price) repriced.push(book.title);
+          next.push({ ...item, title: book.title, coverUrl: book.coverUrl, price });
+        }
+        const before = getSnapshot();
+        if (JSON.stringify(next) !== before) writeCart(next);
+        setResult({ repriced, removed });
+      })
+      .catch(() => {
+        // Offline or the check failed: keep the cart as it is; checkout still re-prices.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return result;
 }
 
 export function useCart() {

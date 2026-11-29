@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { useCart } from "@/lib/cart-context";
+import { useCart, useSyncCartWithShop } from "@/lib/cart-context";
+import { CartSyncNotice } from "@/components/cart-sync-notice";
 import { formatPrice } from "@/lib/format";
 import { checkout } from "@/lib/checkout-actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -17,6 +18,7 @@ export function CheckoutForm({
   defaultEmail: string;
 }) {
   const { items, total } = useCart();
+  const sync = useSyncCartWithShop();
   const [state, formAction] = useActionState(checkout, null);
   const hasHardcopy = items.some((i) => i.format === "hardcopy");
 
@@ -46,6 +48,7 @@ export function CheckoutForm({
       />
 
       <div className="space-y-6 lg:col-span-7">
+        <CartSyncNotice sync={sync} />
         {state?.error && <Notice tone="error">{state.error}</Notice>}
 
         <section className="admin-card p-6 sm:p-8">

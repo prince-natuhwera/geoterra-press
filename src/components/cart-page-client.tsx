@@ -2,13 +2,15 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { useCart } from "@/lib/cart-context";
+import { useCart, useSyncCartWithShop } from "@/lib/cart-context";
+import { CartSyncNotice } from "@/components/cart-sync-notice";
 import { formatPrice } from "@/lib/format";
 import { BookCover } from "@/components/book-cover";
 import { BuySteps } from "@/components/buy-steps";
 
 export function CartPageClient({ ownedEbookIds, signedIn }: { ownedEbookIds: string[]; signedIn: boolean }) {
   const { items, removeItem, total } = useCart();
+  const sync = useSyncCartWithShop();
 
   useEffect(() => {
     items.forEach((item) => {
@@ -24,6 +26,7 @@ export function CartPageClient({ ownedEbookIds, signedIn }: { ownedEbookIds: str
   if (items.length === 0) {
     return (
       <div className="wrap flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
+        <CartSyncNotice sync={sync} className="mb-8 max-w-lg text-left" />
         <span className="grid h-16 w-16 place-items-center rounded-full bg-surface text-muted">
           <CartOutlineIcon />
         </span>
@@ -49,6 +52,8 @@ export function CartPageClient({ ownedEbookIds, signedIn }: { ownedEbookIds: str
           Keep browsing
         </Link>
       </div>
+
+      <CartSyncNotice sync={sync} className="mt-6 max-w-3xl" />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-12">
         <ul className="admin-card self-start overflow-hidden lg:col-span-8" aria-label="Books in your cart">
