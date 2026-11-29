@@ -11,7 +11,7 @@ export function ExpireOrderButton({ orderId }: { orderId: string }) {
 
   return (
     <div className="flex flex-col items-start gap-1.5">
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-[#a3361f]">{error}</p>}
       <button
         type="button"
         disabled={isPending}

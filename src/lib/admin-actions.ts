@@ -242,7 +242,8 @@ export async function deleteEbook(id: string) {
     .eq("id", id)
     .single();
 
-  await supabase.from("ebooks").delete().eq("id", id);
+  const { error: deleteError } = await supabase.from("ebooks").delete().eq("id", id);
+  if (deleteError) return { error: `Could not delete: ${deleteError.message}` };
 
   if (ebook?.cover_url) {
     const coverPath = ebook.cover_url.split("/").pop();

@@ -1,14 +1,16 @@
 export default function BookDetailLoading() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <div className="grid gap-10 sm:grid-cols-[280px_1fr]">
-        <div className="aspect-[3/4] animate-pulse rounded-2xl bg-surface" />
-        <div>
-          <div className="mb-3 h-4 w-24 animate-pulse rounded bg-surface" />
-          <div className="mb-2 h-8 w-3/4 animate-pulse rounded bg-surface" />
-          <div className="mb-6 h-4 w-1/3 animate-pulse rounded bg-surface" />
-          <div className="h-8 w-32 animate-pulse rounded bg-surface" />
-          <div className="mt-6 h-12 w-40 animate-pulse rounded-xl bg-surface" />
+    <div className="wrap pb-24 pt-10" aria-busy="true">
+      <div className="h-4 w-48 animate-pulse rounded bg-surface" />
+      <div className="mt-10 grid gap-14 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:col-span-5">
+          <div className="mx-auto aspect-[2/3] w-[64%] max-w-[360px] animate-pulse rounded-[3px] bg-surface sm:w-[46%] lg:mx-0 lg:w-[86%] lg:max-w-none" />
+        </div>
+        <div className="lg:col-span-7">
+          <div className="h-12 w-3/4 animate-pulse rounded-lg bg-surface" />
+          <div className="mt-5 h-5 w-1/2 animate-pulse rounded bg-surface" />
+          <div className="mt-8 h-16 animate-pulse rounded bg-surface" />
+          <div className="mt-8 h-52 animate-pulse rounded-[10px] bg-surface" />
         </div>
       </div>
     </div>

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/require-user";
 import { submitOrder } from "@/lib/pesapal/client";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type CartFormat = "ebook" | "hardcopy";
 type CartItemInput = { ebookId: string; format?: CartFormat };
@@ -162,10 +163,13 @@ export async function checkout(_prevState: unknown, formData: FormData) {
       },
     });
 
-    await supabase.rpc("set_order_tracking_id", {
-      p_order_id: order.id,
-      p_tracking_id: result.order_tracking_id,
-    });
+    // Written with the service role: customers have no UPDATE on orders, so
+    // nobody can point an order at a tracking id from the browser.
+    await createAdminClient()
+      .from("orders")
+      .update({ pesapal_tracking_id: result.order_tracking_id })
+      .eq("id", order.id)
+      .eq("user_id", user.id);
 
     redirectUrl = result.redirect_url;
   } catch {

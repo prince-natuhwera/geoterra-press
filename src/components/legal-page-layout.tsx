@@ -1,11 +1,11 @@
 export function LegalPageLayout({
-  eyebrow,
+  label,
   heading,
   intro,
   toc,
   children,
 }: {
-  eyebrow: string;
+  label: string;
   heading: React.ReactNode;
   intro: string;
   toc: { id: string; label: string }[];
@@ -14,7 +14,7 @@ export function LegalPageLayout({
   return (
     <div className="wrap pb-28 pt-14 lg:pt-20">
       <div className="max-w-3xl">
-        <p className="label">{eyebrow.charAt(0) + eyebrow.slice(1).toLowerCase()}</p>
+        <p className="label">{label}</p>
         <h1 className="display-lg mt-4">{heading}</h1>
         <p className="lead mt-5 max-w-2xl">{intro}</p>
       </div>

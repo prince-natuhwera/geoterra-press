@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/require-user";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { formatPrice } from "@/lib/format";
 import { downloadHref } from "@/lib/downloads";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -26,7 +27,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     supabase.from("profiles").select("full_name").eq("id", user.id).single(),
     supabase
       .from("entitlements")
-      .select("ebook_id, created_at, ebooks(title, author, cover_url, categories(name))")
+      .select("ebook_id, created_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
     supabase
@@ -36,7 +37,18 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       .order("created_at", { ascending: false }),
   ]);
 
-  const library = entitlements ?? [];
+  // Book details via the service role (after RLS returned only this user's
+  // entitlements): the public policy hides unpublished books, and a bought
+  // book must stay in the library even if it is later taken off sale.
+  const ownedIds = (entitlements ?? []).map((e) => e.ebook_id);
+  const { data: ownedBooks } = ownedIds.length
+    ? await createAdminClient()
+        .from("ebooks")
+        .select("id, title, author, cover_url, categories(name)")
+        .in("id", ownedIds)
+    : { data: [] };
+  const bookById = new Map((ownedBooks ?? []).map((b) => [b.id, b]));
+  const library = (entitlements ?? []).map((e) => ({ ebook_id: e.ebook_id, ebooks: bookById.get(e.ebook_id) ?? null }));
   const firstName = profile?.full_name?.split(" ")[0];
 
   return (

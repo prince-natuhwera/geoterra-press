@@ -18,12 +18,8 @@ const toc = [
 export default function PrivacyPage() {
   return (
     <LegalPageLayout
-      eyebrow="LEGAL"
-      heading={
-        <>
-          Privacy <span className="gradient-text">Policy</span>
-        </>
-      }
+      label="Legal"
+      heading="Privacy Policy"
       intro="How we collect, use, and protect your information when you shop with us."
       toc={toc}
     >

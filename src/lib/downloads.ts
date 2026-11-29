@@ -20,17 +20,22 @@ export async function getSignedDownloadUrl(
 ): Promise<string | null> {
   const { data: entitlement } = await supabase
     .from("entitlements")
-    .select("ebooks(title, full_file_path)")
+    .select("ebook_id")
     .eq("user_id", userId)
     .eq("ebook_id", ebookId)
     .maybeSingle();
+  if (!entitlement) return null;
 
-  const fullFilePath = entitlement?.ebooks?.full_file_path;
-  if (!fullFilePath) return null;
+  // Read the book with the service role: the public ebooks policy hides
+  // unpublished titles, but a buyer keeps their download even if the book is
+  // later taken off sale.
+  const admin = createAdminClient();
+  const { data: book } = await admin.from("ebooks").select("title, full_file_path").eq("id", ebookId).maybeSingle();
+  if (!book?.full_file_path) return null;
 
-  const { data, error } = await createAdminClient()
-    .storage.from("ebooks-full")
-    .createSignedUrl(fullFilePath, 120, { download: pdfName(entitlement.ebooks?.title ?? "") });
+  const { data, error } = await admin.storage
+    .from("ebooks-full")
+    .createSignedUrl(book.full_file_path, 120, { download: pdfName(book.title) });
 
   if (error) return null;
   return data.signedUrl;

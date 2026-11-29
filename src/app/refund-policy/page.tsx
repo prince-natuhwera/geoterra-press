@@ -16,12 +16,8 @@ const toc = [
 export default function RefundPolicyPage() {
   return (
     <LegalPageLayout
-      eyebrow="LEGAL"
-      heading={
-        <>
-          Refund <span className="gradient-text">Policy</span>
-        </>
-      }
+      label="Legal"
+      heading="Refund Policy"
       intro="Digital sales are final by default, with narrow exceptions — hardcopy editions follow their own rule."
       toc={toc}
     >

@@ -143,22 +143,6 @@ h4 {
   color: var(--p-muted);
 }
 
-/* kept for older markup: renders as the plain label */
-.eyebrow {
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--p-muted);
-  text-transform: none;
-  letter-spacing: 0.01em;
-}
-
-/* the old gradient headline span: now plain italic ink */
-.gradient-text {
-  font-style: normal;
-  color: inherit;
-}
-
 .rule {
   border-top: 1px solid var(--p-line);
 }
@@ -584,59 +568,7 @@ textarea.input-field {
   line-height: 1.55;
 }
 
-.upload-field {
-  border: 1px dashed var(--p-line-strong);
-  border-radius: var(--radius);
-  padding: 12px;
-  background: #fffdf9;
-  transition: border-color 0.2s;
-}
-
-.upload-field:hover {
-  border-color: var(--p-accent);
-}
-
-.upload-field input[type="file"] {
-  width: 100%;
-  font-size: 14px;
-  color: var(--p-muted);
-}
-
-.upload-field input[type="file"]::file-selector-button {
-  margin-right: 12px;
-  padding: 8px 12px;
-  border-radius: 4px;
-  border: 1px solid var(--p-line-strong);
-  background: var(--p-surface);
-  color: var(--p-ink);
-  font-weight: 500;
-  cursor: pointer;
-}
-
 /* ── Surfaces ───────────────────────────────────────────────── */
-
-/* legacy names, now one flat card style: paper-white sheet, hairline */
-.skylight-card,
-.glass-panel {
-  background: #fffdf9;
-  border: 1px solid var(--p-line);
-  border-radius: var(--radius);
-}
-
-a.skylight-card,
-a.glass-panel {
-  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
-}
-
-a.skylight-card:hover,
-a.glass-panel:hover {
-  transform: translateY(-2px);
-  border-color: var(--p-line-strong);
-}
-
-.card-top-accent {
-  display: none;
-}
 
 .pill {
   display: inline-flex;
@@ -660,14 +592,6 @@ a.glass-panel:hover {
   background: var(--p-ink);
   border-color: var(--p-ink);
   color: var(--p-inv-ink);
-}
-
-.editorial-row {
-  border-top: 1px solid var(--p-line);
-}
-
-.editorial-row:first-child {
-  border-top: 0;
 }
 
 .accordion-item {

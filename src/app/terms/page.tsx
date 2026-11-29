@@ -20,12 +20,8 @@ const toc = [
 export default function TermsPage() {
   return (
     <LegalPageLayout
-      eyebrow="LEGAL"
-      heading={
-        <>
-          Terms of <span className="gradient-text">Service</span>
-        </>
-      }
+      label="Legal"
+      heading="Terms of Service"
       intro="By creating an account and purchasing on GeoTerra Press, you agree to the terms below."
       toc={toc}
     >

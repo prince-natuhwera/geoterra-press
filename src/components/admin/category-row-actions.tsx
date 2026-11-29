@@ -15,7 +15,7 @@ export function CategoryRowActions({ id, name }: { id: string; name: string }) {
   if (editing) {
     return (
       <div className="flex items-center justify-end gap-2">
-        {error && <span className="text-xs text-red-600">{error}</span>}
+        {error && <span className="text-xs text-[#a3361f]">{error}</span>}
         <input
           value={value}
           onChange={(e) => setValue(e.target.value)}

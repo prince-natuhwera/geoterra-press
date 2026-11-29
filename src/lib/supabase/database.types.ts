@@ -219,10 +219,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      set_order_tracking_id: {
-        Args: { p_order_id: string; p_tracking_id: string }
-        Returns: undefined
-      }
+      [_ in never]: never
     }
     Enums: {
       [_ in never]: never
