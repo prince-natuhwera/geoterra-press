@@ -9,7 +9,7 @@ export async function SiteFooter() {
   const { data: categories } = await supabase.from("categories").select("id, name").order("name");
 
   return (
-    <footer className="bg-inv text-inv-muted">
+    <footer className="bg-inv text-inv-muted print:hidden">
       <div className="wrap grid gap-12 pb-10 pt-20 lg:grid-cols-12 lg:gap-x-6">
         <div className="lg:col-span-5">
           <Link href="/" className="flex items-center gap-2.5 text-inv-ink">

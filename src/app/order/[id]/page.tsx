@@ -81,6 +81,11 @@ export default async function OrderPage({
           <p className="label">Order {ref}</p>
           <h1 className="display-lg mt-2">{status.title}</h1>
           <p className="mt-3 max-w-xl text-muted">{status.body}</p>
+          {paid && order.receipt_sent_at && order.customer_email && (
+            <p className="mt-2 text-sm text-muted">
+              A receipt has been emailed to <span className="text-ink">{order.customer_email}</span>.
+            </p>
+          )}
           {order.payment_status === "pending" && <OrderStatusPoller orderRef={ref} />}
 
           {payment_error === "1" && (
@@ -154,6 +159,11 @@ export default async function OrderPage({
               <Link href="/account" className="btn-secondary h-11">
                 Your library
               </Link>
+              {paid && (
+                <Link href={`/order/${order.id}/invoice`} className="btn-secondary h-11">
+                  View receipt
+                </Link>
+              )}
               {!paid && order.payment_status !== "pending" && (
                 <Link href="/cart" className="btn-primary h-11">
                   Back to your cart

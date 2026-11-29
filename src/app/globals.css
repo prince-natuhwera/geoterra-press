@@ -1322,3 +1322,16 @@ body:has(.buy-bar) {
 }
 
 } /* end @layer components */
+
+/* printing an invoice: only the document, on white */
+@media print {
+  .site-header,
+  .wa-float,
+  .buy-bar {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+}

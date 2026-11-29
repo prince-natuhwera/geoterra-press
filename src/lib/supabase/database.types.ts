@@ -147,6 +147,8 @@ export type Database = {
           payment_status: string
           pesapal_tracking_id: string | null
           pesapal_transaction_id: string | null
+          payment_method: string | null
+          receipt_sent_at: string | null
           shipping_address: string | null
           shipping_city: string | null
           shipping_status: string
@@ -164,6 +166,8 @@ export type Database = {
           payment_status?: string
           pesapal_tracking_id?: string | null
           pesapal_transaction_id?: string | null
+          payment_method?: string | null
+          receipt_sent_at?: string | null
           shipping_address?: string | null
           shipping_city?: string | null
           shipping_status?: string
@@ -181,6 +185,8 @@ export type Database = {
           payment_status?: string
           pesapal_tracking_id?: string | null
           pesapal_transaction_id?: string | null
+          payment_method?: string | null
+          receipt_sent_at?: string | null
           shipping_address?: string | null
           shipping_city?: string | null
           shipping_status?: string

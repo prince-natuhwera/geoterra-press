@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTransactionStatus, mapPesapalStatus, transactionMatchesOrder } from "@/lib/pesapal/client";
+import { sendReceiptOnce } from "@/lib/receipt";
 
 type OrderItem = { ebookId: string; format?: "ebook" | "hardcopy"; title: string; price: number };
 
@@ -47,6 +48,9 @@ export async function settleOrder(orderTrackingId: string, orderMerchantReferenc
       ...(typeof status.confirmation_code === "string" && status.confirmation_code
         ? { pesapal_transaction_id: status.confirmation_code }
         : {}),
+      ...(typeof status.payment_method === "string" && status.payment_method
+        ? { payment_method: status.payment_method }
+        : {}),
     })
     .eq("id", order.id);
 
@@ -62,6 +66,14 @@ export async function settleOrder(orderTrackingId: string, orderMerchantReferenc
         { onConflict: "user_id,ebook_id", ignoreDuplicates: true },
       );
       if (error) throw new Error(`Could not grant downloads for order ${order.id}: ${error.message}`);
+    }
+
+    // After the downloads exist, so the email's link always works. A failed
+    // email never undoes the payment; the next settle run retries it.
+    try {
+      await sendReceiptOnce(order.id);
+    } catch (err) {
+      console.error(err);
     }
   }
 
