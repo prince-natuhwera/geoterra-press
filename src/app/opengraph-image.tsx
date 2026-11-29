@@ -24,7 +24,7 @@ export default function Image() {
             GIS and geospatial ebooks for working analysts
           </div>
           <div style={{ display: "flex", marginTop: 28, fontSize: 28, color: "#7a4a2c" }}>
-            Free sample of every title · PDF download
+            PDF download · Mobile money or card
           </div>
         </div>
         <div style={{ display: "flex", width: 520, height: 630, background: "#2a2622" }}>

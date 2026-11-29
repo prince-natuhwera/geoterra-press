@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/require-admin";
 import { EbookForm } from "@/components/admin/ebook-form";
+import { AdminHeader } from "@/components/admin/admin-nav";
 
 export default async function NewEbookPage() {
   const { supabase } = await requireAdmin();
@@ -10,7 +11,7 @@ export default async function NewEbookPage() {
 
   return (
     <div>
-      <h2 className="mb-6 text-lg font-medium">New ebook</h2>
+      <AdminHeader title="Add a book" description="Fill in the details, attach the PDFs, then publish when the full PDF is in." />
       <EbookForm mode="create" categories={categories ?? []} />
     </div>
   );

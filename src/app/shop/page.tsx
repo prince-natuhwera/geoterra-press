@@ -37,7 +37,7 @@ export async function generateMetadata({
   return {
     title: "Shop",
     description:
-      "Browse the full GeoTerra Press catalog of GIS and geospatial-workflow ebooks. Preview a free sample before you buy.",
+      "Browse the full GeoTerra Press catalog of GIS and geospatial-workflow ebooks. PDF download once payment clears.",
     alternates: { canonical: "/shop" },
   };
 }
@@ -71,7 +71,9 @@ export default async function ShopPage({
 
   let query = supabase
     .from("ebooks")
-    .select("id, title, author, price, cover_url, short_description, hardcopy_available, categories(name)")
+    .select(
+      "id, title, subtitle, author, price, cover_url, short_description, hardcopy_available, full_file_path, preview_file_path, categories(name)",
+    )
     .eq("active", true)
     .order(SORTS[sort].column, { ascending: SORTS[sort].ascending });
 
@@ -82,19 +84,34 @@ export default async function ShopPage({
     const term = q.replace(/[,()]/g, "").trim();
     if (term) {
       query = query.or(
-        `title.ilike.%${term}%,author.ilike.%${term}%,short_description.ilike.%${term}%`,
+        [
+          `title.ilike.%${term}%`,
+          `subtitle.ilike.%${term}%`,
+          `author.ilike.%${term}%`,
+          `short_description.ilike.%${term}%`,
+          `long_description.ilike.%${term}%`,
+        ].join(","),
       );
     }
   }
 
-  const { data: ebooks } = await query;
+  const { data: rows } = await query;
+  // Only booleans leave the server: storage paths stay out of the page.
+  const ebooks = (rows ?? []).map(({ full_file_path, preview_file_path, ...b }) => ({
+    ...b,
+    available: !!full_file_path,
+    hasSample: !!preview_file_path,
+  }));
+  const anySample = ebooks.some((b) => b.hasSample);
 
   const resultCount = ebooks?.length ?? 0;
   const activeCategory = categories?.find((c) => c.id === category);
   const heading = activeCategory?.name ?? "All books";
   const subline = activeCategory
     ? SUBJECT_LINES[activeCategory.name]
-    : "Practical GIS and geospatial ebooks. Every title has a free sample you can read first.";
+    : anySample
+      ? "Practical GIS and geospatial ebooks. Look for a free sample on each book page."
+      : "Practical GIS and geospatial ebooks, written from fieldwork in Uganda. PDF download once payment clears.";
 
   return (
     <div className="wrap pb-28 pt-12 lg:pt-16">
@@ -169,7 +186,7 @@ export default async function ShopPage({
         </nav>
       </div>
 
-      {ebooks && ebooks.length > 0 ? (
+      {ebooks.length > 0 ? (
         <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-14 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
           {ebooks.map((ebook, i) => (
             <EbookCard key={ebook.id} ebook={ebook} priority={i < 4} />

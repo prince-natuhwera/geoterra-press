@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toggleEbookActive, deleteEbook } from "@/lib/admin-actions";
 
@@ -12,8 +13,11 @@ export function EbookRowActions({ id, active }: { id: string; active: boolean })
 
   return (
     <div className="flex flex-col items-end gap-1.5">
-      {error && <p className="max-w-xs text-right text-xs text-red-600">{error}</p>}
-      <div className="flex items-center justify-end gap-2">
+      {error && <p className="max-w-[16rem] text-right text-xs text-[#a3361f]">{error}</p>}
+      <div className="flex items-center justify-end gap-1.5">
+        <Link href={`/admin/ebooks/${id}/edit`} className="btn-secondary h-9 px-4 text-[13px]">
+          Edit
+        </Link>
         <button
           type="button"
           disabled={isPending}
@@ -28,14 +32,14 @@ export function EbookRowActions({ id, active }: { id: string; active: boolean })
               router.refresh();
             })
           }
-          className="btn-secondary h-9 px-3 text-xs"
+          className="btn-secondary h-9 px-4 text-[13px]"
         >
-          {isPending ? "Saving…" : active ? "Deactivate" : "Activate"}
+          {isPending ? "Saving…" : active ? "Hide" : "Show"}
         </button>
 
         {confirming ? (
           <>
-            <span className="text-xs text-muted">Delete permanently?</span>
+            <span className="text-[13px] text-muted">Delete for good?</span>
             <button
               type="button"
               disabled={isPending}
@@ -51,14 +55,14 @@ export function EbookRowActions({ id, active }: { id: string; active: boolean })
                   router.refresh();
                 })
               }
-              className="h-9 rounded-lg bg-red-600 px-3 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-60"
+              className="h-9 rounded-full bg-[#a3361f] px-4 text-[13px] font-medium text-white hover:bg-[#87301b] disabled:opacity-60"
             >
               {isPending ? "Deleting…" : "Yes, delete"}
             </button>
             <button
               type="button"
               onClick={() => setConfirming(false)}
-              className="btn-secondary h-9 px-3 text-xs"
+              className="btn-secondary h-9 px-4 text-[13px]"
             >
               Cancel
             </button>
@@ -70,7 +74,7 @@ export function EbookRowActions({ id, active }: { id: string; active: boolean })
               setError(null);
               setConfirming(true);
             }}
-            className="h-9 rounded-lg px-3 text-xs font-medium text-red-600 hover:bg-red-50"
+            className="h-9 rounded-full px-3 text-[13px] font-medium text-[#a3361f] hover:bg-[#f7e4dc]"
           >
             Delete
           </button>

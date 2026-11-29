@@ -34,17 +34,17 @@ function useMe() {
   return me;
 }
 
-export function AccountNavLinks() {
+export function AccountNavLinks({ linkClassName = "hover:text-ink" }: { linkClassName?: string }) {
   const me = useMe();
   if (!me?.signedIn) return null;
 
   return (
     <>
-      <Link href="/account" className="hover:text-ink">
+      <Link href="/account" className={linkClassName}>
         Account
       </Link>
       {me.isAdmin && (
-        <Link href="/admin" className="hover:text-ink">
+        <Link href="/admin" className={linkClassName}>
           Admin
         </Link>
       )}

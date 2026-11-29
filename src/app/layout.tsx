@@ -4,6 +4,8 @@ import "./globals.css";
 import { CartProvider } from "@/lib/cart-context";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { RevealObserver } from "@/components/motion";
 
 const newsreader = Newsreader({
   variable: "--font-newsreader",
@@ -93,6 +95,8 @@ export default function RootLayout({
             {children}
           </main>
           <SiteFooter />
+          <WhatsAppFloat />
+          <RevealObserver />
         </CartProvider>
       </body>
     </html>

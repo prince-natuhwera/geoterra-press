@@ -37,7 +37,10 @@ export function AddToCartButton({
 
   if (inCart) {
     return (
-      <Link href="/cart" className={`btn-secondary h-12 px-6 ${className}`}>
+      <Link href="/cart" className={`btn-primary h-12 px-6 ${className}`}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
         In your cart: check out
       </Link>
     );

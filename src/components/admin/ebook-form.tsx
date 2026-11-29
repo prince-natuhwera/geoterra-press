@@ -1,8 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
+import { useFormStatus } from "react-dom";
 import { createEbook, updateEbook } from "@/lib/admin-actions";
-import { SubmitButton } from "@/components/submit-button";
+import { FileDrop } from "@/components/admin/file-drop";
+import { BookCover } from "@/components/book-cover";
 
 type Category = { id: string; name: string };
 
@@ -17,7 +20,7 @@ type EbookDefaults = {
   contents?: string[];
   price?: number;
   active?: boolean;
-  hasCover?: boolean;
+  coverUrl?: string | null;
   hasPreview?: boolean;
   hasFull?: boolean;
   hardcopyAvailable?: boolean;
@@ -37,256 +40,235 @@ export function EbookForm({
   const [state, formAction] = useActionState(action, null);
   const [addingCategory, setAddingCategory] = useState(false);
   const [hardcopyAvailable, setHardcopyAvailable] = useState(defaults?.hardcopyAvailable ?? false);
+  const [title, setTitle] = useState(defaults?.title ?? "");
+  const [author, setAuthor] = useState(defaults?.author ?? "Prince Natuhwera");
+  const [categoryId, setCategoryId] = useState(defaults?.categoryId ?? "");
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const uploading = Object.values(busy).some(Boolean);
+  const setSlotBusy = (slot: string) => (b: boolean) => setBusy((prev) => ({ ...prev, [slot]: b }));
+  const categoryName = categories.find((c) => c.id === categoryId)?.name ?? null;
 
   return (
-    <form action={formAction} className="skylight-card space-y-5 p-6">
+    <form action={formAction} className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
       {defaults?.id && <input type="hidden" name="id" defaultValue={defaults.id} />}
 
-      {state?.error && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{state.error}</p>
-      )}
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="title">
-            Title
-          </label>
-          <input
-            id="title"
-            name="title"
-            required
-            defaultValue={defaults?.title}
-            className="input-field"
-          />
-        </div>
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="author">
-            Author
-          </label>
-          <input
-            id="author"
-            name="author"
-            defaultValue={defaults?.author ?? ""}
-            className="input-field"
-          />
-        </div>
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body">Category</label>
-          {!addingCategory ? (
-            <div className="flex gap-2">
-              <select
-                name="categoryId"
-                defaultValue={defaults?.categoryId ?? ""}
-                className="input-field"
-              >
-                <option value="">No category</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => setAddingCategory(true)}
-                className="btn-secondary h-12 whitespace-nowrap px-4 text-sm"
-              >
-                + Add new
-              </button>
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              <input
-                name="newCategory"
-                placeholder="New category name"
-                autoFocus
-                className="input-field"
-              />
-              <button
-                type="button"
-                onClick={() => setAddingCategory(false)}
-                className="btn-secondary h-12 whitespace-nowrap px-4 text-sm"
-              >
-                Cancel
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="price">
-            Price (UGX)
-          </label>
-          <input
-            id="price"
-            name="price"
-            type="number"
-            min={0}
-            step="1"
-            required
-            defaultValue={defaults?.price}
-            className="input-field"
-          />
-        </div>
-      </div>
-
-      <div className="rounded-xl bg-surface p-4">
-        <label className="flex items-center gap-2 text-sm font-medium text-body">
-          <input
-            type="checkbox"
-            name="hardcopyAvailable"
-            checked={hardcopyAvailable}
-            onChange={(e) => setHardcopyAvailable(e.target.checked)}
-            className="h-4 w-4"
-          />
-          Hardcopy edition available
-        </label>
-        {hardcopyAvailable && (
-          <div className="mt-3 max-w-xs">
-            <label
-              className="mb-1.5 block text-sm font-medium text-body"
-              htmlFor="hardcopyPrice"
-            >
-              Hardcopy price (UGX)
-            </label>
-            <input
-              id="hardcopyPrice"
-              name="hardcopyPrice"
-              type="number"
-              min={0}
-              step="1"
-              required={hardcopyAvailable}
-              defaultValue={defaults?.hardcopyPrice ?? undefined}
-              className="input-field"
-            />
-          </div>
+      {/* ── Left: what the book is ─────────────────────── */}
+      <div className="min-w-0 space-y-6">
+        {state?.error && (
+          <p className="rounded-xl border border-[#d39a86] bg-[#fbf1ec] px-4 py-3 text-sm text-[#a3361f]" role="alert">
+            {state.error}
+          </p>
         )}
-      </div>
 
-      <div>
-        <label
-          className="mb-1.5 block text-sm font-medium text-body"
-          htmlFor="shortDescription"
-        >
-          Short description (shown on listing cards)
-        </label>
-        <textarea
-          id="shortDescription"
-          name="shortDescription"
-          rows={2}
-          defaultValue={defaults?.shortDescription ?? ""}
-          className="input-field"
-        />
-      </div>
-
-      <div>
-        <label
-          className="mb-1.5 block text-sm font-medium text-body"
-          htmlFor="longDescription"
-        >
-          Full description
-        </label>
-        <textarea
-          id="longDescription"
-          name="longDescription"
-          rows={5}
-          defaultValue={defaults?.longDescription ?? ""}
-          className="input-field"
-        />
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="subtitle">
-            Subtitle
-          </label>
-          <input
-            id="subtitle"
-            name="subtitle"
-            defaultValue={defaults?.subtitle ?? ""}
-            className="input-field"
-          />
-        </div>
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="contents">
-            Chapters (one per line)
-          </label>
-          <textarea
-            id="contents"
-            name="contents"
-            rows={4}
-            defaultValue={(defaults?.contents ?? []).join("\n")}
-            className="input-field"
-          />
-        </div>
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-3">
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="cover">
-            Cover image
-          </label>
-          <div className="upload-field">
-            <input id="cover" name="cover" type="file" accept="image/*" />
+        <Section title="The book" description="How it appears in the shop.">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Title" htmlFor="title" className="sm:col-span-2">
+              <input id="title" name="title" required value={title} onChange={(e) => setTitle(e.target.value)} className="input-field" />
+            </Field>
+            <Field label="Subtitle" htmlFor="subtitle" hint="Optional. Shown in italics under the title." className="sm:col-span-2">
+              <input id="subtitle" name="subtitle" defaultValue={defaults?.subtitle ?? ""} className="input-field" />
+            </Field>
+            <Field label="Author" htmlFor="author">
+              <input id="author" name="author" value={author} onChange={(e) => setAuthor(e.target.value)} className="input-field" />
+            </Field>
+            <Field label="Subject" htmlFor="categoryId">
+              {!addingCategory ? (
+                <div className="flex gap-2">
+                  <select
+                    id="categoryId"
+                    name="categoryId"
+                    value={categoryId}
+                    onChange={(e) => setCategoryId(e.target.value)}
+                    className="input-field"
+                  >
+                    <option value="">No subject</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="button" onClick={() => setAddingCategory(true)} className="btn-secondary h-12 shrink-0 px-4 text-[13px]">
+                    New
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input id="categoryId" name="newCategory" placeholder="New subject name" autoFocus className="input-field" />
+                  <button type="button" onClick={() => setAddingCategory(false)} className="btn-secondary h-12 shrink-0 px-4 text-[13px]">
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </Field>
           </div>
-          <p className="mt-1.5 text-xs text-muted">
-            {defaults?.hasCover ? "Optional — replaces the current cover" : "Optional — PNG or JPG"}
-          </p>
-        </div>
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="preview">
-            Preview PDF
-          </label>
-          <div className="upload-field">
-            <input
-              id="preview"
-              name="preview"
-              type="file"
+        </Section>
+
+        <Section title="Description" description="The short line sells it on the shop page; the full text sits on the book page.">
+          <div className="space-y-5">
+            <Field label="Short description" htmlFor="shortDescription" hint="One or two sentences.">
+              <textarea id="shortDescription" name="shortDescription" rows={2} defaultValue={defaults?.shortDescription ?? ""} className="input-field" />
+            </Field>
+            <Field label="Full description" htmlFor="longDescription">
+              <textarea id="longDescription" name="longDescription" rows={6} defaultValue={defaults?.longDescription ?? ""} className="input-field" />
+            </Field>
+            <Field label="Chapters" htmlFor="contents" hint="One chapter per line. Shown as the contents list on the book page.">
+              <textarea
+                id="contents"
+                name="contents"
+                rows={7}
+                defaultValue={(defaults?.contents ?? []).join("\n")}
+                className="input-field font-mono text-[14px]"
+              />
+            </Field>
+          </div>
+        </Section>
+      </div>
+
+      {/* ── Right: files, price, publishing ─────────────── */}
+      <div className="min-w-0 space-y-6 xl:sticky xl:top-24 xl:self-start">
+        <Section title="Files" description="Each file uploads as soon as you choose it." id="files">
+          <div className="space-y-5">
+            <FileDrop
+              kind="full"
+              name="fullPath"
+              label="Full ebook PDF"
+              hint="What buyers download. PDF, up to 50 MB."
               accept="application/pdf"
-              required={mode === "create"}
+              currentLabel={defaults?.hasFull ? "Full PDF attached" : null}
+              required
+              onBusyChange={setSlotBusy("full")}
             />
-          </div>
-          <p className="mt-1.5 text-xs text-muted">
-            {defaults?.hasPreview
-              ? "Optional — replaces the current sample"
-              : "Required — the free sample chapter"}
-          </p>
-        </div>
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="full">
-            Full PDF
-          </label>
-          <div className="upload-field">
-            <input
-              id="full"
-              name="full"
-              type="file"
+            <FileDrop
+              kind="preview"
+              name="previewPath"
+              label="Free sample PDF"
+              hint="A chapter or two anyone can read. PDF, up to 50 MB."
               accept="application/pdf"
-              required={mode === "create"}
+              currentLabel={defaults?.hasPreview ? "Sample attached" : null}
+              onBusyChange={setSlotBusy("preview")}
             />
+            <FileDrop
+                kind="cover"
+                name="coverPath"
+                label="Cover image"
+                hint="JPG or PNG. Without one, the drawn cover shown here is used."
+                accept="image/jpeg,image/png,image/webp"
+                currentLabel={defaults?.coverUrl ? "Cover attached" : null}
+                currentImage={defaults?.coverUrl}
+                fallbackThumb={<BookCover title={title || "Untitled"} author={author} category={categoryName} sizes="44px" />}
+                onBusyChange={setSlotBusy("cover")}
+              />
           </div>
-          <p className="mt-1.5 text-xs text-muted">
-            {defaults?.hasFull ? "Optional — replaces the current file" : "Required — the complete ebook"}
-          </p>
+        </Section>
+
+        <Section title="Price">
+          <div className="space-y-4">
+            <Field label="Ebook price (UGX)" htmlFor="price">
+              <input id="price" name="price" type="number" min={0} step="500" required defaultValue={defaults?.price} className="input-field tabular-nums" />
+            </Field>
+            <label className="flex items-center justify-between gap-4 rounded-xl bg-surface/70 px-4 py-3">
+              <span>
+                <span className="block text-sm font-medium text-ink">Printed copy</span>
+                <span className="block text-[13px] text-muted">Sold alongside the ebook, posted by you</span>
+              </span>
+              <span className="switch">
+                <input
+                  type="checkbox"
+                  name="hardcopyAvailable"
+                  checked={hardcopyAvailable}
+                  onChange={(e) => setHardcopyAvailable(e.target.checked)}
+                />
+                <span />
+              </span>
+            </label>
+            {hardcopyAvailable && (
+              <Field label="Printed copy price (UGX)" htmlFor="hardcopyPrice">
+                <input
+                  id="hardcopyPrice"
+                  name="hardcopyPrice"
+                  type="number"
+                  min={0}
+                  step="500"
+                  required
+                  defaultValue={defaults?.hardcopyPrice ?? undefined}
+                  className="input-field tabular-nums"
+                />
+              </Field>
+            )}
+          </div>
+        </Section>
+
+        <div className="admin-card p-6">
+          <label className="flex items-center justify-between gap-4">
+            <span>
+              <span className="block text-sm font-medium text-ink">Published</span>
+              <span className="block text-[13px] text-muted">Shown in the shop. Needs the full PDF.</span>
+            </span>
+            <span className="switch">
+              <input type="checkbox" name="active" defaultChecked={defaults?.active ?? false} />
+              <span />
+            </span>
+          </label>
+          <SaveButton uploading={uploading} mode={mode} />
+          <Link href="/admin/ebooks" className="mt-3 block text-center text-sm text-muted hover:text-ink">
+            Cancel
+          </Link>
         </div>
       </div>
-
-      <label className="flex items-center gap-2 text-sm text-body">
-        <input
-          type="checkbox"
-          name="active"
-          defaultChecked={defaults?.active ?? true}
-          className="h-4 w-4"
-        />
-        Published (visible in the shop)
-      </label>
-
-      <SubmitButton pendingText={mode === "create" ? "Creating…" : "Saving…"}>
-        {mode === "create" ? "Create ebook" : "Save changes"}
-      </SubmitButton>
     </form>
+  );
+}
+
+function SaveButton({ uploading, mode }: { uploading: boolean; mode: "create" | "edit" }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending || uploading} className="btn-primary mt-5 h-12 w-full text-base">
+      {uploading ? "Waiting for uploads…" : pending ? "Saving…" : mode === "create" ? "Add the book" : "Save changes"}
+    </button>
+  );
+}
+
+function Section({
+  title,
+  description,
+  id,
+  children,
+}: {
+  title: string;
+  description?: string;
+  id?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="admin-card scroll-mt-24 p-6">
+      <h2 className="text-[1.35rem]">{title}</h2>
+      {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+function Field({
+  label,
+  htmlFor,
+  hint,
+  className = "",
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  hint?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={className}>
+      <label htmlFor={htmlFor} className="field-label">
+        {label}
+      </label>
+      {children}
+      {hint && <p className="field-hint">{hint}</p>}
+    </div>
   );
 }

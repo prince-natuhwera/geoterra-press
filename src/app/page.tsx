@@ -8,8 +8,9 @@ import { formatPrice } from "@/lib/format";
 import { PHOTOS } from "@/lib/photos";
 import { SUBJECT_LINES, SUBJECT_ORDER } from "@/lib/subjects";
 import { contourPaths } from "@/lib/contours";
+import { whatsappUrl } from "@/lib/whatsapp";
+import { PointerSection, CountUp } from "@/components/motion";
 
-const WHATSAPP_NUMBER = "256771059167";
 const HERO_TERRAIN = contourPaths("GeoTerra Press hero terrain", { width: 800, height: 640, rings: 18, cx: 0.55, cy: 0.45 });
 
 export const metadata: Metadata = {
@@ -25,6 +26,8 @@ type HomeBook = {
   hardcopy_available: boolean;
   created_at: string;
   categories: { id: string; name: string } | null;
+  available: boolean;
+  hasSample: boolean;
 };
 
 // Titles used in the hero fan and the closing panel, when they exist.
@@ -36,11 +39,19 @@ export default async function Home() {
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("ebooks")
-    .select("id, title, author, price, cover_url, hardcopy_available, created_at, categories(id, name)")
+    .select(
+      "id, title, author, price, cover_url, hardcopy_available, created_at, full_file_path, preview_file_path, categories(id, name)",
+    )
     .eq("active", true)
     .order("created_at", { ascending: false });
 
-  const books = (data ?? []) as HomeBook[];
+  // Only booleans leave the server: storage paths stay out of the page.
+  const books: HomeBook[] = (data ?? []).map(({ full_file_path, preview_file_path, ...b }) => ({
+    ...(b as Omit<HomeBook, "available" | "hasSample">),
+    available: !!full_file_path,
+    hasSample: !!preview_file_path,
+  }));
+  const anySample = books.some((b) => b.hasSample);
   const byTitle = new Map(books.map((b) => [b.title, b]));
   const heroBooks = HERO_TITLES.map((t) => byTitle.get(t)).filter(Boolean) as HomeBook[];
   const fan = heroBooks.length === 3 ? heroBooks : books.slice(0, 3);
@@ -65,17 +76,17 @@ export default async function Home() {
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="relative overflow-hidden lg:min-h-[calc(100svh-69px)]">
+      <PointerSection className="relative overflow-hidden lg:min-h-[calc(100svh-69px)]">
         {/* a survey sheet behind the books: faint contours, right half only */}
         <svg
           viewBox="0 0 800 640"
           preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[58%] [mask-image:linear-gradient(to_right,transparent,black_35%)] lg:block"
+          className="hero-terrain pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[58%] [mask-image:linear-gradient(to_right,transparent,black_35%)] lg:block"
           aria-hidden="true"
         >
-          <g fill="none" stroke="var(--p-line-strong)" strokeWidth="0.8" opacity="0.4">
+          <g className="terrain-drift" fill="none" stroke="var(--p-line-strong)" strokeWidth="0.8" opacity="0.4">
             {HERO_TERRAIN.map((d, i) => (
-              <path key={i} d={d} />
+              <path key={i} d={d} pathLength={1} style={{ ["--i" as string]: i }} />
             ))}
           </g>
         </svg>
@@ -110,7 +121,7 @@ export default async function Home() {
               {ASSURANCES.map((a) => (
                 <li key={a.text} className="flex items-center gap-2.5">
                   <span className="text-accent">{a.icon}</span>
-                  {a.text}
+                  {a.sample && !anySample ? "One-off payment in UGX" : a.text}
                 </li>
               ))}
             </ul>
@@ -140,14 +151,18 @@ export default async function Home() {
                       }}
                       aria-label={b.title}
                     >
-                      <BookCover
-                        title={b.title}
-                        author={b.author}
-                        category={b.categories?.name}
-                        coverUrl={b.cover_url}
-                        sizes="(min-width: 1024px) 260px, 40vw"
-                        priority
-                      />
+                      <div className="book-float" style={{ ["--fd" as string]: `${i * -2.1}s` }}>
+                        <div className="book-parallax" style={{ ["--depth" as string]: [10, 18, 13][i] }}>
+                          <BookCover
+                            title={b.title}
+                            author={b.author}
+                            category={b.categories?.name}
+                            coverUrl={b.cover_url}
+                            sizes="(min-width: 1024px) 260px, 40vw"
+                            priority
+                          />
+                        </div>
+                      </div>
                     </Link>
                   );
                 })}
@@ -155,17 +170,19 @@ export default async function Home() {
             </div>
           )}
         </div>
-      </section>
+      </PointerSection>
 
       {/* ── New titles ───────────────────────────────────── */}
       {latest.length > 0 && (
         <section className="border-t border-line bg-surface/60 py-24 lg:py-28">
           <div className="wrap">
             <div className="flex flex-wrap items-end justify-between gap-6">
-              <div>
+              <div data-reveal>
                 <h2 className="display-lg">New GIS ebooks</h2>
                 <p className="mt-4 max-w-xl text-muted">
-                  Each one comes with a free sample, so you can read the opening before you pay.
+                  {anySample
+                    ? "Read a free sample where one is posted, then download the full PDF once you pay."
+                    : "Each book page lists its chapters, so you know what you are getting before you pay."}
                 </p>
               </div>
               <Link href="/shop" className="group inline-flex min-h-11 items-center gap-2 font-medium text-ink">
@@ -174,8 +191,10 @@ export default async function Home() {
               </Link>
             </div>
             <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-14 lg:grid-cols-4 lg:gap-x-6">
-              {latest.map((b) => (
-                <EbookCard key={b.id} ebook={b} />
+              {latest.map((b, i) => (
+                <div key={b.id} data-reveal style={{ ["--i" as string]: i }}>
+                  <EbookCard ebook={b} />
+                </div>
               ))}
             </div>
           </div>
@@ -186,13 +205,13 @@ export default async function Home() {
       {subjects.length > 0 && (
         <section className="py-24 lg:py-28">
           <div className="wrap">
-            <h2 className="display-lg">Books by subject</h2>
+            <h2 className="display-lg" data-reveal>Books by subject</h2>
             <p className="mt-4 max-w-xl text-muted">
               Start with the foundations or go straight to the workflow you need this week.
             </p>
             <ul className="mt-12 border-b border-line">
               {subjects.map((s) => (
-                <li key={s.name} className="border-t border-line">
+                <li key={s.name} className="border-t border-line" data-reveal>
                   <Link
                     href={`/shop?category=${s.id}`}
                     className="group grid items-center gap-6 py-8 lg:grid-cols-12 lg:gap-6"
@@ -213,7 +232,8 @@ export default async function Home() {
                       {s.books.slice(0, 5).map((b, i) => (
                         <div
                           key={b.id}
-                          className={`w-[22%] max-w-[112px] shrink-0 sm:w-[88px] lg:w-[104px] ${i > 3 ? "hidden sm:block" : ""}`}
+                          className={`shelf-book w-[22%] max-w-[112px] shrink-0 sm:w-[88px] lg:w-[104px] ${i > 3 ? "hidden sm:block" : ""}`}
+                          style={{ ["--i" as string]: i }}
                         >
                           <BookCover title={b.title} author={b.author} category={s.name} coverUrl={b.cover_url} sizes="112px" />
                         </div>
@@ -231,7 +251,7 @@ export default async function Home() {
       <section className="bg-inv py-24 text-inv-muted lg:py-28">
         <div className="wrap grid gap-14 lg:grid-cols-12 lg:gap-6">
           <div className="lg:col-span-5">
-            <h2 className="display-lg text-inv-ink!">Written by a GIS practitioner in Uganda</h2>
+            <h2 className="display-lg text-inv-ink!" data-reveal>Written by a GIS practitioner in Uganda</h2>
             <p className="mt-6 text-[17px] leading-relaxed">
               Prince Natuhwera writes from projects he has worked on, including a land adjudication
               programme covering 70,000 parcels. The books cover what that work needs day to day:
@@ -239,13 +259,15 @@ export default async function Home() {
             </p>
             <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
               {[
-                { n: "70,000", l: "parcels in one adjudication programme" },
-                { n: String(books.length), l: "practical ebooks" },
-                { n: String(subjects.length), l: "subjects, from first map to consulting" },
+                { n: 70000, l: "parcels in one adjudication programme" },
+                { n: books.length, l: "practical ebooks" },
+                { n: subjects.length, l: "subjects, from first map to consulting" },
               ].map((f) => (
                 <div key={f.l} className="flex flex-col-reverse justify-end">
                   <dt className="mt-2 text-[13px] leading-snug">{f.l}</dt>
-                  <dd className="font-display text-[2rem] leading-none text-inv-ink sm:text-[2.5rem]">{f.n}</dd>
+                  <dd className="font-display text-[2rem] leading-none text-inv-ink tabular-nums sm:text-[2.5rem]">
+                    <CountUp value={f.n} />
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -255,7 +277,7 @@ export default async function Home() {
             </Link>
           </div>
           <div className="grid grid-cols-6 gap-6 lg:col-span-6 lg:col-start-7">
-            <div className="photo-frame col-span-6 aspect-[3/2]">
+            <div className="photo-frame col-span-6 aspect-[3/2]" data-reveal>
               <Image
                 src={PHOTOS.farmland.src}
                 alt={PHOTOS.farmland.alt}
@@ -303,7 +325,7 @@ export default async function Home() {
       {/* ── How buying works ─────────────────────────────── */}
       <section id="buying" className="scroll-mt-20 py-24 lg:py-28">
         <div className="wrap">
-          <h2 className="display-lg">How buying a book works</h2>
+          <h2 className="display-lg" data-reveal>How buying a book works</h2>
           <p className="mt-4 max-w-xl text-muted">
             Prices are in Ugandan shillings. Payment goes through PesaPal, so GeoTerra Press never
             sees your card or mobile money details.
@@ -317,10 +339,15 @@ export default async function Home() {
           </ul>
           <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
             {[
-              {
-                title: "Read the free sample",
-                body: "Every book page has a sample PDF. No account needed to read it.",
-              },
+              anySample
+                ? {
+                    title: "Read a free sample",
+                    body: "Book pages with a sample PDF let you read the opening first. No account needed.",
+                  }
+                : {
+                    title: "Choose your book",
+                    body: "Each book page lists its chapters and what it covers, so you know what you are buying.",
+                  },
               {
                 title: "Pay with mobile money or card",
                 body: "Create an account, then check out through PesaPal in UGX.",
@@ -330,7 +357,7 @@ export default async function Home() {
                 body: "The book appears in your library once payment clears. Download it again whenever you need to.",
               },
             ].map((step, i) => (
-              <li key={step.title} className="border-t border-ink pt-6">
+              <li key={step.title} className="border-t border-ink pt-6" data-reveal style={{ ["--i" as string]: i }}>
                 <p className="font-display text-[2rem] leading-none text-accent">{i + 1}</p>
                 <h3 className="mt-5 text-[1.5rem]">{step.title}</h3>
                 <p className="mt-3 max-w-xs text-[15px] text-muted">{step.body}</p>
@@ -344,7 +371,7 @@ export default async function Home() {
               <p className="mt-3 max-w-sm text-[15px] text-muted">
                 Something not covered here?{" "}
                 <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                  href={whatsappUrl("Hello GeoTerra Press, I have a question before I buy.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="link-accent"
@@ -355,7 +382,7 @@ export default async function Home() {
               </p>
             </div>
             <div className="lg:col-span-6 lg:col-start-7">
-              {FAQ.map((f, i) => (
+              {FAQ.filter((f) => anySample || !f.sample).map((f, i) => (
                 <details key={f.q} className="accordion-item" open={i === 0}>
                   <summary className="text-[17px]">
                     {f.q}
@@ -374,7 +401,7 @@ export default async function Home() {
         <section className="border-t border-line bg-surface py-24 lg:py-28">
           <div className="wrap grid items-center gap-12 lg:grid-cols-12 lg:gap-6">
             <div className="lg:col-span-6">
-              <h2 className="display-lg">New to GIS? Start with GIS from Zero</h2>
+              <h2 className="display-lg" data-reveal>New to GIS? Start with GIS from Zero</h2>
               <p className="mt-5 max-w-lg text-[17px] text-body">
                 Eight chapters on maps, data and spatial thinking, written for readers who have not
                 opened GIS software yet. {formatPrice(starter.price)}.
@@ -406,7 +433,8 @@ export default async function Home() {
 
 const ASSURANCES = [
   {
-    text: "Free sample of every title",
+    text: "Free samples to read first",
+    sample: true,
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 6.5C10.2 5 7.6 4.5 4 4.8v13.4c3.6-.3 6.2.2 8 1.7 1.8-1.5 4.4-2 8-1.7V4.8c-3.6-.3-6.2.2-8 1.7Z" />
@@ -449,7 +477,8 @@ const FAQ = [
   },
   {
     q: "Can I read part of a book first?",
-    a: "Yes. Each book page links to a free sample PDF you can open without signing in.",
+    a: "Yes, where a book has a sample: its page links to a free PDF you can open without signing in.",
+    sample: true,
   },
 ];
 

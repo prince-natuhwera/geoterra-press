@@ -1,86 +1,71 @@
 "use client";
 
 import { useState } from "react";
+import { whatsappUrl } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 
-const WEB3FORMS_ACCESS_KEY =
-  process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ?? "369c8ae6-a5de-469d-a2d5-d6ce3ceaff72";
-
-type Status = "idle" | "pending" | "success" | "error";
-
+/**
+ * Two fields, one button. The message opens in WhatsApp, already typed,
+ * and the visitor presses send there. Nothing is posted from this site.
+ */
 export function ContactForm() {
-  const [status, setStatus] = useState<Status>("idle");
-  const [error, setError] = useState<string | null>(null);
+  const [sentUrl, setSentUrl] = useState<string | null>(null);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatus("pending");
-    setError(null);
-
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-    formData.append("access_key", WEB3FORMS_ACCESS_KEY);
-    formData.append("subject", "New message from GeoTerra Press contact form");
-
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: formData,
-      });
-      const result = await res.json();
-
-      if (result.success) {
-        setStatus("success");
-        form.reset();
-      } else {
-        setStatus("error");
-        setError(result.message ?? "Something went wrong. Please try again.");
-      }
-    } catch {
-      setStatus("error");
-      setError("Something went wrong. Please try again.");
-    }
+    const data = new FormData(e.currentTarget);
+    const name = String(data.get("name") ?? "").trim();
+    const message = String(data.get("message") ?? "").trim();
+    const url = whatsappUrl(`Hello GeoTerra Press, this is ${name}.\n\n${message}`);
+    window.open(url, "_blank", "noopener,noreferrer");
+    setSentUrl(url);
   }
 
-  if (status === "success") {
+  if (sentUrl) {
     return (
-      <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-        Thanks for reaching out — we&apos;ve received your message and will get back to you soon.
-      </p>
+      <div className="py-4 text-center" role="status">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#e5f0e6] text-[#13803f]">
+          <WhatsAppIcon size={26} />
+        </span>
+        <p className="mt-4 font-display text-[1.5rem] text-ink">Now press send in WhatsApp</p>
+        <p className="mx-auto mt-2 max-w-xs text-[15px] text-muted">
+          Your message is typed in and waiting. If WhatsApp did not open,{" "}
+          <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="link-accent">
+            open it here
+          </a>
+          .
+        </p>
+        <button type="button" onClick={() => setSentUrl(null)} className="btn-secondary mt-6 h-11 px-6">
+          Write another
+        </button>
+      </div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {status === "error" && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>
-      )}
-
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="name">
-          Name
+        <label className="field-label" htmlFor="name">
+          Your name
         </label>
-        <input id="name" name="name" type="text" required className="input-field" />
+        <input id="name" name="name" type="text" required autoComplete="name" className="input-field" />
       </div>
-
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="email">
-          Email
-        </label>
-        <input id="email" name="email" type="email" required className="input-field" />
-      </div>
-
-      <div>
-        <label className="mb-1.5 block text-sm font-medium text-body" htmlFor="message">
+        <label className="field-label" htmlFor="message">
           Message
         </label>
-        <textarea id="message" name="message" required rows={5} className="input-field" />
+        <textarea
+          id="message"
+          name="message"
+          required
+          rows={5}
+          placeholder="Ask about a book, an order or a printed copy. Add your order number if you have one."
+          className="input-field"
+        />
       </div>
-
-      <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
-
-      <button type="submit" disabled={status === "pending"} className="btn-primary w-full">
-        {status === "pending" ? "Sending…" : "Send message"}
+      <button type="submit" className="btn-whatsapp h-12 w-full text-base">
+        <WhatsAppIcon size={20} />
+        Send on WhatsApp
       </button>
     </form>
   );

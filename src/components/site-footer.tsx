@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { createPublicClient } from "@/lib/supabase/public";
-
-const WHATSAPP_NUMBER = "256771059167";
+import { whatsappUrl } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 
 export async function SiteFooter() {
   const supabase = createPublicClient();
@@ -18,14 +18,15 @@ export async function SiteFooter() {
           </Link>
           <p className="mt-5 max-w-sm text-[15px] leading-relaxed">
             Practical GIS and geospatial ebooks by Prince Natuhwera. PDF download after payment,
-            with a free sample of every title.
+            kept in your library to download again.
           </p>
           <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}`}
+            href={whatsappUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-flex min-h-11 items-center text-inv-ink underline decoration-1 underline-offset-4 hover:decoration-2"
+            className="mt-6 inline-flex min-h-11 items-center gap-2.5 text-inv-ink underline decoration-1 underline-offset-4 hover:decoration-2"
           >
+            <WhatsAppIcon size={18} />
             Message us on WhatsApp
           </a>
         </div>

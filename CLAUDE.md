@@ -88,7 +88,11 @@ directly.
 - Admin is a role flag (`profiles.role = 'admin'`), not a separate login
   system.
 - `PESAPAL_ENV` defaults to `sandbox`; never flip to `live` without an
-  explicit, separate go-ahead.
+  explicit, separate go-ahead. **Prince gave that go-ahead on 2026-11-29:**
+  Vercel Production is now `PESAPAL_ENV=live`, with the live IPN
+  `https://geoterrapress.com/api/pesapal/ipn` registered on the live PesaPal
+  account and its id in `PESAPAL_IPN_ID`. Local `.env.local` stays on
+  `sandbox` so development never charges real money.
 - Every admin mutating action re-verifies `role = 'admin'` server-side,
   not just hides the button.
 - Every button triggering a server action needs visible pending-state

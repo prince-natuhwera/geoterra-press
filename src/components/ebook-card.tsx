@@ -11,19 +11,25 @@ export type EbookCardData = {
   short_description?: string | null;
   hardcopy_available?: boolean;
   categories?: { name: string } | null;
+  /** false while the full PDF is not uploaded yet: shown as Coming soon */
+  available?: boolean;
 };
 
 export function EbookCard({ ebook, priority }: { ebook: EbookCardData; priority?: boolean }) {
   const category = ebook.categories?.name ?? null;
+  const soon = ebook.available === false;
   return (
     <Link href={`/book/${ebook.id}`} className="group flex flex-col">
-      <BookCover
-        title={ebook.title}
-        author={ebook.author}
-        category={category}
-        coverUrl={ebook.cover_url}
-        priority={priority}
-      />
+      <div className="relative">
+        {soon && <span className="soon-tag">Coming soon</span>}
+        <BookCover
+          title={ebook.title}
+          author={ebook.author}
+          category={category}
+          coverUrl={ebook.cover_url}
+          priority={priority}
+        />
+      </div>
       <div className="mt-5 flex flex-1 flex-col">
         <h3 className="text-[1.12rem] leading-snug sm:text-[1.3rem]">
           <span className="link">{ebook.title}</span>
@@ -33,7 +39,7 @@ export function EbookCard({ ebook, priority }: { ebook: EbookCardData; priority?
             {category ?? ebook.author}
             {ebook.hardcopy_available ? " · also in print" : ""}
           </p>
-          <p className="text-[15px] font-medium tabular-nums text-ink">{formatPrice(ebook.price)}</p>
+          <p className={`text-[15px] font-medium tabular-nums ${soon ? "text-muted" : "text-ink"}`}>{formatPrice(ebook.price)}</p>
         </div>
       </div>
     </Link>

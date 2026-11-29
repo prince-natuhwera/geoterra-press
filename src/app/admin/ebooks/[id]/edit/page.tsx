@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/require-admin";
+import Link from "next/link";
 import { EbookForm } from "@/components/admin/ebook-form";
+import { AdminHeader } from "@/components/admin/admin-nav";
 
 export default async function EditEbookPage({
   params,
@@ -25,7 +27,16 @@ export default async function EditEbookPage({
 
   return (
     <div>
-      <h2 className="mb-6 text-lg font-medium">Edit ebook</h2>
+      <Link href="/admin/ebooks" className="link mb-3 inline-block text-sm text-muted">
+        ← All books
+      </Link>
+      <AdminHeader title={ebook.title} description="Edit the details, replace files, or change the price.">
+        {ebook.active && (
+          <Link href={`/book/${ebook.id}`} className="btn-secondary h-10 px-4 text-[13px]" target="_blank">
+            View in shop
+          </Link>
+        )}
+      </AdminHeader>
       <EbookForm
         mode="edit"
         categories={categories ?? []}
@@ -40,7 +51,7 @@ export default async function EditEbookPage({
           contents: ebook.contents,
           price: ebook.price,
           active: ebook.active,
-          hasCover: !!ebook.cover_url,
+          coverUrl: ebook.cover_url,
           hasPreview: !!ebook.preview_file_path,
           hasFull: !!ebook.full_file_path,
           hardcopyAvailable: ebook.hardcopy_available,

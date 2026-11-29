@@ -5,6 +5,7 @@ import { formatPrice } from "@/lib/format";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { BookCover } from "@/components/book-cover";
 import { EbookCard } from "@/components/ebook-card";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -48,7 +49,7 @@ export default async function BookDetailPage({
     supabase
       .from("ebooks")
       .select(
-        "id, title, subtitle, author, short_description, long_description, contents, price, cover_url, preview_file_path, active, hardcopy_available, hardcopy_price, category_id, categories(name)",
+        "id, title, subtitle, author, short_description, long_description, contents, price, cover_url, preview_file_path, full_file_path, active, hardcopy_available, hardcopy_price, category_id, categories(name)",
       )
       .eq("id", id)
       .eq("active", true)
@@ -87,7 +88,7 @@ export default async function BookDetailPage({
       "@type": "Offer",
       price: ebook.price,
       priceCurrency: "UGX",
-      availability: "https://schema.org/InStock",
+      availability: ebook.full_file_path ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
       url: `${siteUrl}/book/${ebook.id}`,
     },
   };
@@ -105,7 +106,7 @@ export default async function BookDetailPage({
   const { data: related } = ebook.category_id
     ? await supabase
         .from("ebooks")
-        .select("id, title, author, price, cover_url, hardcopy_available, categories(name)")
+        .select("id, title, author, price, cover_url, hardcopy_available, full_file_path, categories(name)")
         .eq("active", true)
         .eq("category_id", ebook.category_id)
         .neq("id", ebook.id)
@@ -114,6 +115,8 @@ export default async function BookDetailPage({
     : { data: null };
 
   const category = ebook.categories?.name ?? null;
+  // A book can be listed before its PDF is uploaded; it is only sold once it is.
+  const available = !!ebook.full_file_path;
   const chapters = ebook.contents ?? [];
 
   return (
@@ -195,14 +198,18 @@ export default async function BookDetailPage({
                 <p className="text-sm text-muted">One-off payment, no subscription</p>
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
-                <AddToCartButton
-                  ebookId={ebook.id}
-                  title={ebook.title}
-                  price={ebook.price}
-                  coverUrl={ebook.cover_url}
-                  alreadyOwned={alreadyOwned}
-                  className="min-w-[12rem]"
-                />
+                {available ? (
+                  <AddToCartButton
+                    ebookId={ebook.id}
+                    title={ebook.title}
+                    price={ebook.price}
+                    coverUrl={ebook.cover_url}
+                    alreadyOwned={alreadyOwned}
+                    className="min-w-[12rem]"
+                  />
+                ) : (
+                  <ComingSoon title={ebook.title} />
+                )}
                 {previewUrl && (
                   <a
                     href={previewUrl}
@@ -278,14 +285,18 @@ export default async function BookDetailPage({
             <p className="truncate text-[13px] text-muted">{ebook.title}</p>
             <p className="font-display text-[1.35rem] leading-tight text-ink">{formatPrice(ebook.price)}</p>
           </div>
-          <AddToCartButton
-            ebookId={ebook.id}
-            title={ebook.title}
-            price={ebook.price}
-            coverUrl={ebook.cover_url}
-            alreadyOwned={alreadyOwned}
-            className="shrink-0 px-5!"
-          />
+          {available ? (
+            <AddToCartButton
+              ebookId={ebook.id}
+              title={ebook.title}
+              price={ebook.price}
+              coverUrl={ebook.cover_url}
+              alreadyOwned={alreadyOwned}
+              className="shrink-0 px-5!"
+            />
+          ) : (
+            <span className="shrink-0 text-sm font-medium text-muted">Coming soon</span>
+          )}
         </div>
       </div>
 
@@ -295,12 +306,30 @@ export default async function BookDetailPage({
             <h2 className="display-lg">More {category ? category.toLowerCase() : "books"}</h2>
             <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-14 lg:grid-cols-4 lg:gap-x-6">
               {related.map((b) => (
-                <EbookCard key={b.id} ebook={b} />
+                <EbookCard key={b.id} ebook={{ ...b, available: !!b.full_file_path }} />
               ))}
             </div>
           </div>
         </section>
       )}
+    </div>
+  );
+}
+
+function ComingSoon({ title }: { title: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="inline-flex h-12 items-center rounded-full border border-line-strong bg-surface px-6 text-[15px] font-medium text-body">
+        Coming soon
+      </span>
+      <a
+        href={whatsappUrl(`Hello GeoTerra Press, please tell me when "${title}" is available.`)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="link-accent text-[15px]"
+      >
+        Ask to be told when it is out
+      </a>
     </div>
   );
 }

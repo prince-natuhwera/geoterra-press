@@ -28,7 +28,8 @@
   --p-inv-ink: #f7f3ec;
   --p-inv-muted: #c9c3bb;
 
-  --radius: 6px;
+  --radius: 10px;
+  --radius-btn: 999px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -40,6 +41,7 @@
   --color-body: var(--p-body);
   --color-muted: var(--p-muted);
   --color-line: var(--p-line);
+  --color-line-strong: var(--p-line-strong);
   --color-accent: var(--p-accent);
   --color-accent-hover: var(--p-accent-hover);
   --color-inv: var(--p-inv-bg);
@@ -198,7 +200,7 @@ h4 {
   gap: 8px;
   min-height: 44px;
   padding-inline: 20px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-btn);
   font-size: 15px;
   font-weight: 500;
   line-height: 1;
@@ -212,27 +214,72 @@ h4 {
 }
 
 .btn-primary {
-  background: var(--p-accent);
+  background: linear-gradient(180deg, #86533a 0%, var(--p-accent) 100%);
   color: var(--p-accent-ink);
-  border: 1px solid var(--p-accent);
+  border: 1px solid #6a3f25;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px rgba(42, 38, 34, 0.18),
+    0 4px 10px -4px rgba(122, 74, 44, 0.45);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--p-accent-hover);
+  background: linear-gradient(180deg, #74462c 0%, var(--p-accent-hover) 100%);
   border-color: var(--p-accent-hover);
   transform: translateY(-1px);
 }
 
 .btn-secondary {
-  background: transparent;
+  background: #fffdf9;
   color: var(--p-ink);
   border: 1px solid var(--p-line-strong);
+  box-shadow: 0 1px 2px rgba(42, 38, 34, 0.06);
 }
 
 .btn-secondary:hover:not(:disabled) {
   border-color: var(--p-ink);
-  background: rgba(42, 38, 34, 0.04);
+  background: #fff;
   transform: translateY(-1px);
+  box-shadow: 0 4px 10px -6px rgba(42, 38, 34, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 4px rgba(42, 38, 34, 0.18),
+    0 8px 16px -6px rgba(122, 74, 44, 0.5);
+}
+
+/* the WhatsApp action: its own green, white text at 5:1 */
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: var(--radius-btn);
+  background: linear-gradient(180deg, #179149 0%, #13803f 100%);
+  border: 1px solid #0f6e35;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 4px 10px -4px rgba(19, 128, 63, 0.45);
+  transition: background-color 0.2s var(--ease), transform 0.15s var(--ease);
+}
+
+.btn-whatsapp:hover {
+  background: #0f6e35;
+  transform: translateY(-1px);
+}
+
+.btn-whatsapp:active {
+  transform: translateY(1px) scale(0.99);
 }
 
 .btn-primary:active:not(:disabled),
@@ -254,6 +301,250 @@ h4 {
 .btn-secondary:hover .btn-arrow,
 .group:hover .btn-arrow {
   transform: translateX(3px);
+}
+
+/* ── Header and navigation ──────────────────────────────────── */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  /* no backdrop-filter: it would trap the fixed mobile menu inside the bar */
+  background: rgba(247, 243, 236, 0.97);
+  border-bottom: 1px solid var(--p-line);
+  transition: box-shadow 0.25s var(--ease), background-color 0.25s var(--ease);
+}
+
+.site-header[data-scrolled] {
+  background: rgba(247, 243, 236, 0.98);
+  box-shadow: 0 8px 24px -18px rgba(42, 38, 34, 0.45);
+}
+
+/* a nav item: quiet text, a walnut bar under the current page */
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  color: var(--p-body);
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link[aria-expanded="true"] {
+  color: var(--p-ink);
+  background: rgba(42, 38, 34, 0.05);
+}
+
+.nav-link[aria-current="page"],
+.nav-link[data-active] {
+  color: var(--p-ink);
+}
+
+.nav-link[aria-current="page"]::after,
+.nav-link[data-active]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--p-accent);
+}
+
+.nav-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: -12px;
+  width: 400px;
+  padding: 10px;
+  background: #fffdf9;
+  border: 1px solid var(--p-line);
+  border-radius: 12px;
+  box-shadow:
+    0 2px 4px rgba(42, 38, 34, 0.04),
+    0 24px 48px -20px rgba(42, 38, 34, 0.35);
+  animation: panel-in 0.18s var(--ease) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.nav-panel-item {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+}
+
+.nav-panel-item:hover,
+.nav-panel-item:focus-visible {
+  background: var(--p-surface);
+}
+
+/* square hit area for header icons; grows to fit a label */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  color: var(--p-ink);
+  transition: background-color 0.2s;
+}
+
+.icon-btn:hover {
+  background: rgba(42, 38, 34, 0.05);
+}
+
+.header-search {
+  position: relative;
+  color: var(--p-muted);
+}
+
+.header-search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.header-search input {
+  width: 200px;
+  height: 40px;
+  padding: 0 12px 0 36px;
+  border-radius: 999px;
+  border: 1px solid var(--p-line-strong);
+  background: #fffdf9;
+  color: var(--p-ink);
+  font-size: 14px;
+  transition: width 0.25s var(--ease), border-color 0.2s, box-shadow 0.2s;
+}
+
+.header-search input::placeholder {
+  color: #7d756c;
+}
+
+.header-search input:focus {
+  outline: none;
+  width: 260px;
+  border-color: var(--p-accent);
+  box-shadow: 0 0 0 3px rgba(122, 74, 44, 0.15);
+}
+
+.header-search-lg input,
+.header-search-lg input:focus {
+  width: 100%;
+  height: 48px;
+  font-size: 16px;
+  padding-left: 40px;
+}
+
+.header-search-lg svg {
+  left: 14px;
+}
+
+/* ── Floating WhatsApp button ───────────────────────────────── */
+
+.wa-float {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 58px;
+  min-width: 58px;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #13803f;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.9),
+    0 10px 28px -8px rgba(19, 128, 63, 0.6),
+    0 4px 10px rgba(42, 38, 34, 0.18);
+  transition: transform 0.2s var(--ease), background-color 0.2s;
+  animation: wa-in 0.5s var(--ease) 1.2s backwards;
+}
+
+.wa-float:hover {
+  background: #0f6e35;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 1023px) {
+  .wa-float {
+    transition: transform 0.3s var(--ease), opacity 0.3s var(--ease), background-color 0.2s;
+  }
+
+  .wa-float[data-tucked] {
+    transform: translateY(calc(100% + 40px));
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.wa-float:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.wa-float:focus-visible {
+  outline: 3px solid var(--p-ink);
+  outline-offset: 4px;
+}
+
+.wa-float-label {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .wa-float {
+    right: 28px;
+    bottom: 28px;
+    padding: 0 22px 0 18px;
+  }
+
+  .wa-float-label {
+    display: inline;
+  }
+}
+
+@keyframes wa-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* book pages on phones: sit above the buy bar */
+@media (max-width: 1023px) {
+  body:has(.buy-bar) .wa-float {
+    bottom: 96px;
+  }
 }
 
 /* ── Forms ──────────────────────────────────────────────────── */
@@ -278,6 +569,14 @@ h4 {
   outline: none;
   border-color: var(--p-accent);
   box-shadow: 0 0 0 3px rgba(122, 74, 44, 0.15);
+}
+
+select.input-field {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23574f47' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
 }
 
 textarea.input-field {
@@ -612,6 +911,460 @@ body:has(.buy-bar) {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ── Notices and the buying pages ───────────────────────────── */
+
+.notice {
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+
+.notice-ok {
+  background: #e5f0e6;
+  border-color: #c4dcc7;
+  color: #1f5a33;
+}
+
+.notice-error {
+  background: #f7e4dc;
+  border-color: #e8c3b4;
+  color: #8f2f1a;
+}
+
+.notice-warn {
+  background: #f6ead2;
+  border-color: #e6d2a8;
+  color: #6f4a0f;
+}
+
+.notice-info {
+  background: var(--p-surface);
+  border-color: var(--p-line);
+  color: var(--p-body);
+}
+
+/* a numbered step line: cart → sign in → pay → download */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 13px;
+  color: var(--p-muted);
+}
+
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.steps li span {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--p-line-strong);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps li[aria-current="step"] {
+  color: var(--p-ink);
+  font-weight: 500;
+}
+
+.steps li[aria-current="step"] span {
+  background: var(--p-ink);
+  border-color: var(--p-ink);
+  color: var(--p-inv-ink);
+}
+
+.steps li[data-done] span {
+  background: var(--p-surface);
+}
+
+.line-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--p-line);
+}
+
+.line-item:first-child {
+  border-top: 0;
+}
+
+.line-thumb {
+  width: 44px;
+  flex: none;
+}
+
+@media (min-width: 640px) {
+  .line-thumb {
+    width: 52px;
+  }
+}
+
+.remove-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 999px;
+  color: var(--p-muted);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.remove-btn:hover {
+  background: var(--p-surface);
+  color: var(--p-ink);
+}
+
+.soon-tag {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 2;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.94);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--p-ink);
+  box-shadow: 0 1px 3px rgba(42, 38, 34, 0.2);
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ── Admin ──────────────────────────────────────────────────── */
+
+.admin-card {
+  background: #fffdf9;
+  border: 1px solid var(--p-line);
+  border-radius: 14px;
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--p-body);
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.admin-nav-link:hover {
+  background: rgba(42, 38, 34, 0.05);
+  color: var(--p-ink);
+}
+
+.admin-nav-link[aria-current="page"] {
+  background: var(--p-ink);
+  color: var(--p-inv-ink);
+}
+
+.admin-nav-link svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.admin-table {
+  width: 100%;
+  font-size: 14px;
+}
+
+.admin-table th {
+  padding: 12px 20px;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--p-muted);
+  border-bottom: 1px solid var(--p-line);
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--p-line);
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table tbody tr:hover td {
+  background: rgba(42, 38, 34, 0.018);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.status-ok {
+  background: #e5f0e6;
+  color: #1f6b3a;
+}
+
+.status-missing {
+  background: #f7e4dc;
+  color: #a3361f;
+}
+
+.status-warn {
+  background: #f6ead2;
+  color: #855a12;
+}
+
+.status-off {
+  background: var(--p-surface);
+  color: var(--p-muted);
+}
+
+.drop-zone {
+  border: 1.5px dashed var(--p-line-strong);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--p-bg);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.drop-zone:hover,
+.drop-zone[data-dragging] {
+  border-color: var(--p-accent);
+  background: #fbf6ef;
+}
+
+.drop-zone[data-state="done"] {
+  border-style: solid;
+  border-color: #9cc7a6;
+  background: #f3f8f2;
+}
+
+.drop-zone[data-state="error"] {
+  border-color: #d39a86;
+  background: #fbf1ec;
+}
+
+.drop-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--p-surface);
+  color: var(--p-accent);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p-ink);
+}
+
+.field-hint {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--p-muted);
+}
+
+/* an on/off switch built on a real checkbox */
+.switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 44px;
+  height: 26px;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+
+.switch span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--p-surface-2);
+  border: 1px solid var(--p-line-strong);
+  transition: background-color 0.2s;
+  pointer-events: none;
+}
+
+.switch span::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(42, 38, 34, 0.3);
+  transition: transform 0.2s var(--ease);
+}
+
+.switch input:checked + span {
+  background: #1f6b3a;
+  border-color: #1f6b3a;
+}
+
+.switch input:checked + span::after {
+  transform: translateX(18px);
+}
+
+.switch input:focus-visible + span {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+
+
+/* ── Motion: hero terrain, floating books, scroll reveals ───── */
+
+/* contours draw themselves in, then the sheet drifts and follows the pointer */
+.hero-terrain {
+  transform: translate3d(calc(var(--mx, 0) * -16px), calc(var(--my, 0) * -12px), 0);
+  transition: transform 0.9s var(--ease);
+}
+
+.hero-terrain path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: terrain-draw 2.6s var(--ease) forwards;
+  animation-delay: calc(var(--i, 0) * 55ms + 150ms);
+}
+
+.terrain-drift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: terrain-drift 38s ease-in-out infinite alternate;
+}
+
+@keyframes terrain-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes terrain-drift {
+  from {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  to {
+    transform: translate(-22px, 12px) rotate(2deg) scale(1.03);
+  }
+}
+
+/* each hero book bobs on its own beat and leans toward the pointer */
+.book-float {
+  animation: book-float 7s ease-in-out infinite;
+  animation-delay: var(--fd, 0s);
+}
+
+.book-parallax {
+  transform: translate3d(calc(var(--mx, 0) * var(--depth, 10) * 1px), calc(var(--my, 0) * var(--depth, 10) * 0.6px), 0);
+  transition: transform 0.6s var(--ease);
+}
+
+@keyframes book-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* subject shelves: the covers rise one after another on hover */
+.shelf-book .book {
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+
+.group:hover .shelf-book .book {
+  transform: translateY(-8px) rotate(-1deg);
+}
+
+/* scroll reveal: only armed once JS has run (html.reveal-ready) */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.reveal-ready [data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-terrain path {
+    stroke-dashoffset: 0;
+  }
+
+  .reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
 }
 

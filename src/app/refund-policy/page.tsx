@@ -26,8 +26,8 @@ export default function RefundPolicyPage() {
       toc={toc}
     >
       <p>
-        Because every ebook is a digital product delivered instantly and can be sampled for free
-        before purchase, <strong>all sales are final</strong> once the full PDF has been unlocked
+        Because every ebook is a digital product delivered instantly, with its contents described
+        on the book page before purchase, <strong>all sales are final</strong> once the full PDF has been unlocked
         on your account.
       </p>
 

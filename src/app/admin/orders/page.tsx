@@ -1,24 +1,10 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/require-admin";
 import { formatPrice } from "@/lib/format";
+import { AdminHeader } from "@/components/admin/admin-nav";
+import { PaymentChip, ShippingChip } from "@/components/admin/status";
 
 const PAYMENT_FILTERS = ["all", "pending", "completed", "failed", "cancelled", "expired"] as const;
-
-function statusBadgeClass(status: string) {
-  switch (status) {
-    case "completed":
-    case "delivered":
-      return "bg-emerald-50 text-emerald-700";
-    case "pending":
-    case "shipped":
-      return "bg-amber-50 text-amber-700";
-    case "failed":
-    case "cancelled":
-      return "bg-red-50 text-red-600";
-    default:
-      return "bg-surface text-muted";
-  }
-}
 
 const PAGE_SIZE = 25;
 
@@ -62,51 +48,47 @@ export default async function AdminOrdersPage({
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-medium">Orders</h2>
+      <AdminHeader title="Orders" description="Every checkout, its payment status from PesaPal, and printed copies to post." />
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {PAYMENT_FILTERS.map((f) => (
             <Link
               key={f}
               href={f === "all" ? "/admin/orders" : `/admin/orders?payment=${f}`}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium capitalize ${
-                activeFilter === f
-                  ? "bg-ink text-inv-ink"
-                  : "bg-surface text-muted hover:bg-surface-2"
-              }`}
+              className={`pill capitalize ${activeFilter === f ? "pill-active" : ""}`}
             >
               {f}
             </Link>
           ))}
+        </div>
           <a
             href={
               activeFilter === "all"
                 ? "/admin/orders/export"
                 : `/admin/orders/export?payment=${activeFilter}`
             }
-            className="btn-secondary h-9 px-3 text-xs"
+            className="btn-secondary h-10 px-4 text-[13px]"
           >
             Export CSV
           </a>
-        </div>
       </div>
 
-      <div className="skylight-card overflow-x-auto p-0">
-        <table className="w-full text-sm">
+      <div className="admin-card overflow-x-auto">
+        <table className="admin-table min-w-[720px]">
           <thead>
-            <tr className="border-b border-line text-left text-muted">
-              <th className="px-5 py-3">Customer</th>
-              <th className="px-5 py-3">Total</th>
-              <th className="px-5 py-3">Payment</th>
-              <th className="px-5 py-3">Status</th>
-              <th className="px-5 py-3">Shipping</th>
-              <th className="px-5 py-3">Placed</th>
+            <tr>
+              <th>Customer</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Shipping</th>
+              <th>Placed</th>
             </tr>
           </thead>
           <tbody>
             {(orders ?? []).map((order) => (
-              <tr key={order.id} className="border-b border-line last:border-0">
-                <td className="px-5 py-3">
+              <tr key={order.id}>
+                <td>
                   <Link
                     href={`/admin/orders/${order.id}`}
                     className="font-medium text-ink hover:text-accent"
@@ -114,27 +96,15 @@ export default async function AdminOrdersPage({
                     {order.customer_name || order.customer_email || order.id.slice(0, 8)}
                   </Link>
                 </td>
-                <td className="px-5 py-3">{formatPrice(order.total)}</td>
-                <td className="px-5 py-3">
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${statusBadgeClass(order.payment_status)}`}
-                  >
-                    {order.payment_status}
-                  </span>
+                <td>{formatPrice(order.total)}</td>
+                <td>
+                  <PaymentChip status={order.payment_status} />
                 </td>
-                <td className="px-5 py-3 capitalize">{order.status}</td>
-                <td className="px-5 py-3">
-                  {order.shipping_status === "not_applicable" ? (
-                    <span className="text-muted">—</span>
-                  ) : (
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${statusBadgeClass(order.shipping_status)}`}
-                    >
-                      {order.shipping_status}
-                    </span>
-                  )}
+                <td className="capitalize">{order.status}</td>
+                <td>
+                  <ShippingChip status={order.shipping_status} />
                 </td>
-                <td className="px-5 py-3 text-muted">
+                <td className="whitespace-nowrap text-muted">
                   {new Date(order.created_at).toLocaleDateString("en-UG", {
                     year: "numeric",
                     month: "short",
@@ -145,7 +115,7 @@ export default async function AdminOrdersPage({
             ))}
             {(orders ?? []).length === 0 && (
               <tr>
-                <td colSpan={6} className="px-5 py-8 text-center text-muted">
+                <td colSpan={6} className="py-10! text-center text-muted">
                   No orders found.
                 </td>
               </tr>
@@ -161,12 +131,12 @@ export default async function AdminOrdersPage({
           </span>
           <div className="flex gap-2">
             {page > 1 && (
-              <Link href={pageHref(page - 1)} className="btn-secondary h-9 px-3 text-xs">
+              <Link href={pageHref(page - 1)} className="btn-secondary h-10 px-4 text-[13px]">
                 Previous
               </Link>
             )}
             {page < totalPages && (
-              <Link href={pageHref(page + 1)} className="btn-secondary h-9 px-3 text-xs">
+              <Link href={pageHref(page + 1)} className="btn-secondary h-10 px-4 text-[13px]">
                 Next
               </Link>
             )}

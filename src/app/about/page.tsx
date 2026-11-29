@@ -6,7 +6,7 @@ import { PHOTOS } from "@/lib/photos";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "GeoTerra Press publishes practical GIS and geospatial ebooks by Prince Natuhwera, with a free sample of every title.",
+    "GeoTerra Press publishes practical GIS and geospatial ebooks by Prince Natuhwera, delivered as PDF the moment payment clears.",
   alternates: { canonical: "/about" },
 };
 
@@ -16,8 +16,8 @@ const FACTS = [
     body: "Every title is written by Prince Natuhwera or held under his rights. Nothing here is resold or redistributed.",
   },
   {
-    title: "A free sample of every book",
-    body: "Read the opening of any title before you pay, without creating an account.",
+    title: "See what is inside before you pay",
+    body: "Every book page sets out what the book covers. Where a free sample is posted, you can read it without an account.",
   },
   {
     title: "PDF in your library after payment",

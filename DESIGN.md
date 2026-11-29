@@ -72,3 +72,34 @@ Cover colours per subject are in `src/components/book-cover.tsx`
 - Sorting: `.segmented` (one-row pill switch, `aria-current="true"` marks the
   active option) on the shop page.
 - Walnut fill is kept for buying actions; Sign in is the outline button.
+- Header: `.site-header` (sticky, gains a shadow once scrolled; no
+  backdrop-filter, which would trap the fixed mobile menu), `.nav-link`
+  (walnut bar under the current page), `.nav-panel` for the Books menu,
+  `.icon-btn`, `.header-search`.
+- WhatsApp: `.btn-whatsapp` (green #13803f, white text 5:1) and the floating
+  `.wa-float` on every public page. The contact form writes its message into
+  a wa.me link (`src/lib/whatsapp.ts`); nothing is posted from the site.
+- Buttons are pills (`--radius-btn: 999px`); cards and fields use `--radius` (10px).
+- Motion (all off under prefers-reduced-motion): hero contours draw in and
+  drift (`.hero-terrain`), hero books float (`.book-float`) and follow the
+  pointer (`PointerSection`, `.book-parallax`), `[data-reveal]` elements fade
+  up on scroll (`RevealObserver`, armed only once JS runs), figures count up
+  (`CountUp`), subject-shelf covers rise in turn on hover (`.shelf-book`).
+- Admin: `.admin-card`, `.admin-table`, `.admin-nav-link`, `.status-chip`
+  (`status-ok|warn|missing|off`), `.drop-zone` (`FileDrop`), `.switch`.
+  Book files upload from the browser straight to Supabase Storage through
+  signed upload URLs (`src/lib/upload-actions.ts`), never through a Vercel
+  function (4.5 MB request cap). A book is only sold once its full PDF exists.
+
+## Buying pages (2026-11-29)
+
+- Cart, checkout, order and library share `admin-card` sheets, `.line-item` rows with
+  a `BookCover` thumb, and `BuySteps` (Cart → Account → Pay → Download).
+- Messages use `Notice` (`.notice-ok|error|warn|info`), never raw Tailwind greens/reds.
+- Sign-in pages use `AuthShell`; a `?next=` path (checked by `safeNext`) carries the
+  buyer back to checkout after sign-in or sign-up.
+- Download buttons link to `/api/download/[ebookId]`, which mints a 2-minute signed
+  URL on click, so links on an open page never expire.
+- A pending order page re-checks every 4 s (`OrderStatusPoller`) for up to 4 minutes.
+- Cards show a `.soon-tag` while a book has no full PDF; free-sample copy only
+  appears once at least one sample is uploaded.

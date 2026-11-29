@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/require-user";
 import { ResetPasswordForm } from "@/components/reset-password-form";
+import { AuthShell } from "@/components/auth-shell";
 
 export const metadata: Metadata = {
   title: "Set a new password",
@@ -13,13 +14,8 @@ export default async function ResetPasswordPage() {
   await requireUser();
 
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
-      <div className="skylight-card p-8">
-        <h1 className="mb-6 text-2xl">
-          Set a <span className="gradient-text">new password</span>
-        </h1>
-        <ResetPasswordForm />
-      </div>
-    </div>
+    <AuthShell title="Choose a new password" aside={false}>
+      <ResetPasswordForm />
+    </AuthShell>
   );
 }

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AdminHeader } from "@/components/admin/admin-nav";
 import { requireAdmin } from "@/lib/require-admin";
 import { formatPrice } from "@/lib/format";
 import { OrderShippingActions } from "@/components/admin/order-shipping-actions";
@@ -21,9 +23,12 @@ export default async function AdminOrderDetailPage({
 
   return (
     <div className="max-w-2xl">
-      <h2 className="mb-6 text-lg font-medium">Order {order.id.slice(0, 8)}</h2>
+      <Link href="/admin/orders" className="link mb-3 inline-block text-sm text-muted">
+        ← All orders
+      </Link>
+      <AdminHeader title={`Order ${order.id.slice(0, 8)}`} />
 
-      <div className="skylight-card mb-5 space-y-2 p-6 text-sm">
+      <div className="admin-card mb-5 space-y-2 p-6 text-sm">
         <Row label="Customer" value={order.customer_name || "—"} />
         <Row label="Email" value={order.customer_email || "—"} />
         <Row label="Phone" value={order.customer_phone || "—"} />
@@ -44,7 +49,7 @@ export default async function AdminOrderDetailPage({
       </div>
 
       {order.shipping_status !== "not_applicable" && (
-        <div className="skylight-card mb-5 space-y-2 p-6 text-sm">
+        <div className="admin-card mb-5 space-y-2 p-6 text-sm">
           <div className="mb-1 flex items-center justify-between">
             <h3 className="font-medium">Hardcopy delivery</h3>
             <OrderShippingActions orderId={order.id} shippingStatus={order.shipping_status} />
@@ -55,7 +60,7 @@ export default async function AdminOrderDetailPage({
         </div>
       )}
 
-      <div className="skylight-card p-0">
+      <div className="admin-card p-0">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left text-muted">
