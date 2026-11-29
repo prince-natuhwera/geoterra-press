@@ -366,6 +366,36 @@ h4 {
   }
 }
 
+.nav-panel-right {
+  left: auto;
+  right: 0;
+  width: 280px;
+}
+
+/* the signed-in account button: initials, then the first name on wide screens */
+.account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 6px 0 5px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.account-btn:hover,
+.account-btn[aria-expanded="true"] {
+  border-color: var(--p-line-strong);
+  background: #fffdf9;
+}
+
+@media (min-width: 1280px) {
+  .account-btn {
+    padding-right: 12px;
+  }
+}
+
 .nav-panel-item {
   display: block;
   padding: 10px 14px;
@@ -985,6 +1015,81 @@ body:has(.buy-bar) {
 @media (prefers-reduced-motion: reduce) {
   .spinner {
     animation-duration: 2.4s;
+  }
+}
+
+/* ── Contact ────────────────────────────────────────────────── */
+
+.contact-card {
+  background: #fffdf9;
+  border: 1px solid var(--p-line);
+  border-radius: 18px;
+  box-shadow:
+    0 1px 2px rgba(42, 38, 34, 0.04),
+    0 32px 64px -40px rgba(42, 38, 34, 0.45);
+}
+
+.contact-method {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px 14px 14px;
+  border: 1px solid var(--p-line);
+  border-radius: 14px;
+  background: #fffdf9;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.contact-method:hover {
+  border-color: var(--p-line-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -18px rgba(42, 38, 34, 0.4);
+}
+
+.contact-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--p-surface);
+  color: var(--p-ink);
+}
+
+.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--p-line-strong);
+  background: #fffdf9;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p-ink);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.topic-chip:hover {
+  border-color: var(--p-ink);
+}
+
+.topic-chip:has(input:checked) {
+  background: var(--p-ink);
+  border-color: var(--p-ink);
+  color: var(--p-inv-ink);
+}
+
+.topic-chip:has(input:focus-visible) {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-method:hover {
+    transform: none;
   }
 }
 

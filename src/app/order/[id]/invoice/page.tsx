@@ -31,7 +31,17 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         <Link href={`/order/${order.id}`} className="link text-sm text-muted">
           ← Back to the order
         </Link>
-        {paid && <PrintButton />}
+        {paid && (
+          <div className="flex flex-wrap gap-2.5">
+            <a href={`/order/${order.id}/invoice/pdf`} className="btn-primary h-11 px-6">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
+              </svg>
+              Download PDF
+            </a>
+            <PrintButton />
+          </div>
+        )}
       </div>
 
       <article className="admin-card p-8 sm:p-12 print:rounded-none print:border-0 print:p-0">

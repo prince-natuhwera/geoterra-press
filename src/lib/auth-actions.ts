@@ -78,12 +78,6 @@ export async function signIn(_prevState: unknown, formData: FormData) {
   redirect(next ?? "/account");
 }
 
-export async function signOut() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect("/");
-}
-
 export async function requestPasswordReset(_prevState: unknown, formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   if (!email) {
@@ -122,4 +116,50 @@ export async function updatePassword(_prevState: unknown, formData: FormData) {
   // the recovery session that's currently active — same pattern signUp uses.
   await supabase.auth.signOut();
   redirect("/login?passwordReset=1");
+}
+
+export async function updateProfile(_prevState: unknown, formData: FormData) {
+  const fullName = String(formData.get("fullName") ?? "").trim().slice(0, 120);
+  const phone = String(formData.get("phone") ?? "").trim().slice(0, 30);
+  if (!fullName) return { error: "Enter your name.", success: false };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Your session has ended. Sign in again.", success: false };
+
+  // Written with the service role and limited to these two columns: the RLS
+  // update policy only allows role = 'customer', which would block an admin
+  // from fixing their own name. Role is never touched here.
+  const { createAdminClient } = await import("@/lib/supabase/admin");
+  const { error } = await createAdminClient()
+    .from("profiles")
+    .update({ full_name: fullName, phone: phone || null })
+    .eq("id", user.id);
+  if (error) return { error: "Could not save your details. Try again.", success: false };
+
+  await supabase.auth.updateUser({ data: { full_name: fullName } });
+  return { error: null, success: true };
+}
+
+export async function changePassword(_prevState: unknown, formData: FormData) {
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+  if (password.length < 6) return { error: "Use at least 6 characters.", success: false };
+  if (password !== confirmPassword) return { error: "The two passwords don't match.", success: false };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    if (error.code === "same_password") return { error: "That is already your password.", success: false };
+    return { error: error.message, success: false };
+  }
+  return { error: null, success: true };
+}
+
+/** Ends the session without redirecting; the caller reloads the page. */
+export async function endSession() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
 }

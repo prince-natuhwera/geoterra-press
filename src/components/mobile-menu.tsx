@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AccountNavLinks, AuthButton } from "@/components/auth-nav";
+import { AccountNavLinks, MobileAuth } from "@/components/auth-nav";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { whatsappUrl } from "@/lib/whatsapp";
 import type { NavSubject } from "@/components/main-nav";
@@ -94,7 +94,7 @@ export function MobileMenu({ subjects }: { subjects: NavSubject[] }) {
           )}
 
           <div className="mt-8 grid gap-3 [&_.btn-primary]:w-full [&_.btn-secondary]:w-full [&_form]:w-full">
-            <AuthButton />
+            <MobileAuth />
             <a href={whatsappUrl("Hello GeoTerra Press, I have a question.")} target="_blank" rel="noopener noreferrer" className="btn-whatsapp h-12 w-full">
               <WhatsAppIcon size={20} />
               Chat on WhatsApp

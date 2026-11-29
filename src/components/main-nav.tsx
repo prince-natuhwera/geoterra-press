@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AccountNavLinks } from "@/components/auth-nav";
 import { SUBJECT_LINES } from "@/lib/subjects";
 
 export type NavSubject = { id: string; name: string };
@@ -104,7 +103,6 @@ export function MainNav({ subjects }: { subjects: NavSubject[] }) {
           {item.label}
         </Link>
       ))}
-      <AccountNavLinks linkClassName="nav-link" />
     </div>
   );
 }

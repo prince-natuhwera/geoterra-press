@@ -5,9 +5,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { formatPrice } from "@/lib/format";
 import { downloadHref } from "@/lib/downloads";
 import { whatsappUrl } from "@/lib/whatsapp";
-import { signOut } from "@/lib/auth-actions";
+import { SignOutButton } from "@/components/sign-out-button";
 import { BookCover } from "@/components/book-cover";
 import { Notice } from "@/components/notice";
+import { ProfileForm, PasswordForm } from "@/components/profile-forms";
 
 export const metadata: Metadata = { title: "Your library", robots: { index: false, follow: false } };
 
@@ -24,7 +25,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const { supabase, user } = await requireUser("/account");
 
   const [{ data: profile }, { data: entitlements }, { data: orders }] = await Promise.all([
-    supabase.from("profiles").select("full_name").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, phone, created_at").eq("id", user.id).single(),
     supabase
       .from("entitlements")
       .select("ebook_id, created_at")
@@ -58,11 +59,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <p className="label">{user.email}</p>
           <h1 className="display-lg mt-2">{firstName ? `${firstName}'s library` : "Your library"}</h1>
         </div>
-        <form action={signOut}>
-          <button type="submit" className="btn-secondary h-10 px-5 text-sm">
-            Sign out
-          </button>
-        </form>
+        <SignOutButton className="btn-secondary h-10 px-5 text-sm" />
       </div>
 
       {download === "unavailable" && (
@@ -115,7 +112,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         )}
       </section>
 
-      <section className="mt-20" aria-labelledby="orders-heading">
+      <section id="orders" className="mt-20 scroll-mt-24" aria-labelledby="orders-heading">
         <h2 id="orders-heading" className="text-[1.6rem]">
           Orders
         </h2>
@@ -149,6 +146,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                       <td className="tabular-nums">{formatPrice(order.total)}</td>
                       <td>
                         <span className={`status-chip ${chip.cls}`}>{chip.label}</span>
+                        {order.payment_status === "completed" && (
+                          <a href={`/order/${order.id}/invoice/pdf`} className="link-accent ml-3 text-[13px]">
+                            Receipt PDF
+                          </a>
+                        )}
                       </td>
                       <td className="whitespace-nowrap text-muted">
                         {new Date(order.created_at).toLocaleDateString("en-UG", {
@@ -166,6 +168,30 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         ) : (
           <p className="mt-3 text-sm text-muted">No orders yet.</p>
         )}
+      </section>
+
+      <section id="profile" className="mt-20 scroll-mt-24" aria-labelledby="profile-heading">
+        <h2 id="profile-heading" className="text-[1.6rem]">
+          Profile
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Member since{" "}
+          {new Date(profile?.created_at ?? user.created_at).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
+        </p>
+        <div className="mt-5 grid gap-6 lg:grid-cols-2">
+          <div className="admin-card p-6 sm:p-8">
+            <h3 className="text-[1.2rem]">Your details</h3>
+            <div className="mt-5">
+              <ProfileForm name={profile?.full_name ?? ""} phone={profile?.phone ?? ""} email={user.email ?? ""} />
+            </div>
+          </div>
+          <div className="admin-card self-start p-6 sm:p-8">
+            <h3 className="text-[1.2rem]">Password</h3>
+            <div className="mt-5">
+              <PasswordForm />
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );

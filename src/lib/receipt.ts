@@ -128,7 +128,7 @@ export function receiptEmail(order: ReceiptOrder, siteUrl: string) {
         </td></tr>
         <tr><td style="padding:28px 32px 32px;">
           <p style="font-size:13px;line-height:1.6;color:${MUTED};margin:0;border-top:1px solid ${LINE};padding-top:20px;">
-            Need a printable copy? <a href="${invoiceUrl}" style="color:${ACCENT};">Open your invoice</a>.<br>
+            Your PDF receipt is attached. You can also <a href="${invoiceUrl}" style="color:${ACCENT};">view it online</a>.<br>
             Questions about this order? Message us on WhatsApp at <a href="https://wa.me/${WHATSAPP_NUMBER}" style="color:${ACCENT};">${waDisplay}</a> and quote ${inv}.
           </p>
         </td></tr>
@@ -151,7 +151,7 @@ export function receiptEmail(order: ReceiptOrder, siteUrl: string) {
     order.pesapal_transaction_id ? `Payment reference: ${order.pesapal_transaction_id}` : "",
     "",
     hasEbook ? `Download your books: ${libraryUrl}` : "",
-    `Printable invoice: ${invoiceUrl}`,
+    `PDF receipt attached. View it online: ${invoiceUrl}`,
     `Questions? WhatsApp ${waDisplay} and quote ${inv}.`,
   ]
     .filter((l, i, a) => l !== "" || a[i - 1] !== "")
@@ -188,6 +188,9 @@ export async function sendReceiptOnce(orderId: string) {
 
   const order = { ...claimed, items: (claimed.items as OrderItem[] | null) ?? [] } as ReceiptOrder;
   const { subject, html, text } = receiptEmail(order, siteUrl);
+  // Imported here, not at the top: invoice-pdf imports helpers from this file.
+  const { buildInvoicePdf, invoiceFilename } = await import("@/lib/invoice-pdf");
+  const pdf = await buildInvoicePdf({ ...order, payment_status: "completed" });
 
   const { error } = await new Resend(apiKey).emails.send(
     {
@@ -196,6 +199,7 @@ export async function sendReceiptOnce(orderId: string) {
       subject,
       html,
       text,
+      attachments: [{ filename: invoiceFilename(order.id), content: Buffer.from(pdf), contentType: "application/pdf" }],
     },
     { idempotencyKey: `receipt-${order.id}` },
   );

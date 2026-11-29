@@ -28,7 +28,8 @@ export function WhatsAppFloat() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (pathname.startsWith("/admin")) return null;
+  // Hidden in admin, and on Contact, where the page itself is the WhatsApp form.
+  if (pathname.startsWith("/admin") || pathname === "/contact") return null;
 
   function message() {
     if (pathname.startsWith("/book/")) {
