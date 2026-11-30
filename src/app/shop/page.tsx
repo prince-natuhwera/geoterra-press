@@ -4,12 +4,21 @@ import { createClient } from "@/lib/supabase/server";
 import { EbookCard } from "@/components/ebook-card";
 import { SUBJECT_LINES } from "@/lib/subjects";
 
+type ShopParams = { category?: string | string[]; q?: string | string[]; sort?: string | string[] };
+
+// A repeated query key (?q=a&q=b) arrives as an array: keep the first value.
+function one(value: string | string[] | undefined) {
+  return (Array.isArray(value) ? value[0] : value) || undefined;
+}
+
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; q?: string }>;
+  searchParams: Promise<ShopParams>;
 }): Promise<Metadata> {
-  const { category, q } = await searchParams;
+  const sp = await searchParams;
+  const category = one(sp.category);
+  const q = one(sp.q);
 
   if (q) {
     return {
@@ -61,10 +70,14 @@ function shopHref(params: { category?: string; q?: string; sort?: string }) {
 export default async function ShopPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; q?: string; sort?: string }>;
+  searchParams: Promise<ShopParams>;
 }) {
-  const { category, q, sort: sortParam } = await searchParams;
-  const sort: SortKey = sortParam && sortParam in SORTS ? (sortParam as SortKey) : "new";
+  const sp = await searchParams;
+  const category = one(sp.category);
+  const q = one(sp.q);
+  const sortParam = one(sp.sort);
+  // Own keys only: "constructor" or "toString" would pass a plain `in` check.
+  const sort: SortKey = sortParam && Object.hasOwn(SORTS, sortParam) ? (sortParam as SortKey) : "new";
   const supabase = await createClient();
 
   const { data: categories } = await supabase.from("categories").select("id, name").order("name");

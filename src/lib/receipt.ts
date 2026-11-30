@@ -69,7 +69,8 @@ export function receiptEmail(order: ReceiptOrder, siteUrl: string) {
   const meta = [
     ["Invoice", inv],
     ["Date", date],
-    ["Billed to", [order.customer_name, order.customer_email].filter(Boolean).join("<br>")],
+    // Both typed by the buyer at checkout: escaped like every other value here.
+    ["Billed to", [order.customer_name, order.customer_email].filter((v): v is string => !!v).map(esc).join("<br>")],
     ["Paid with", order.payment_method ? `${esc(order.payment_method)} via PesaPal` : "PesaPal"],
     ...(order.pesapal_transaction_id ? [["Payment reference", esc(order.pesapal_transaction_id)]] : []),
   ]
